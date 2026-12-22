@@ -1,6 +1,6 @@
 import pytest
 
-from app.pipeline.separate import split_ingredients
+from app.pipeline.separate import parse_ingredients, split_ingredients
 
 
 @pytest.mark.parametrize(
@@ -41,3 +41,45 @@ def test_biscuit_label_has_nine_ingredients():
     assert len(ingredients) == 9
     assert ingredients[1] == "sugar"
     assert ingredients[-1] == "salt"
+
+
+
+def test_positions_follow_the_label_order():
+    ingredients = parse_ingredients("flour (maida, atta), sugar, salt")
+
+    assert [(i.position, i.name) for i in ingredients] == [
+        (1, "flour"),
+        (2, "sugar"),
+        (3, "salt"),
+    ]
+
+
+def test_bracketed_items_become_children():
+    [filling] = parse_ingredients("filling [cream (milk, sugar), cocoa]")
+
+    assert [child.name for child in filling.children] == ["cream", "cocoa"]
+    assert [child.name for child in filling.children[0].children] == ["milk", "sugar"]
+
+
+@pytest.mark.parametrize(
+    "text", ["cocoa solids (4.5%)", "cocoa solids 4.5%", "4.5 % cocoa solids"]
+)
+def test_percentage_is_kept_apart_from_the_name(text):
+    [cocoa] = parse_ingredients(text)
+
+    assert cocoa.name == "cocoa solids"
+    assert cocoa.percent == 4.5
+    assert cocoa.children == []
+
+
+def test_child_percentage_does_not_become_the_parents():
+    [chocolate] = parse_ingredients("chocolate (sugar 40%, cocoa)")
+
+    assert chocolate.percent is None
+    assert chocolate.children[0].percent == 40
+
+
+def test_missing_bracket_does_not_crash():
+    ingredients = parse_ingredients("flour (maida, sugar")
+
+    assert [i.name for i in ingredients] == ["flour (maida", "sugar"]
