@@ -1,6 +1,19 @@
+import re
+
+from pydantic import BaseModel
+
 SEPARATORS = ",;"
 OPENING = "([{"
 CLOSING = ")]}"
+PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+
+
+class Ingredient(BaseModel):
+    position: int
+    raw: str
+    name: str
+    percent: float | None = None
+    children: list["Ingredient"] = []
 
 
 def find_unclosed_brackets(text: str) -> set[int]:
@@ -35,3 +48,59 @@ def split_ingredients(text: str) -> list[str]:
 
     cleaned = [part.strip(" \t\n.") for part in parts]
     return [part for part in cleaned if part]
+
+
+
+def extract_brackets(text: str) -> tuple[str, list[str]]:
+    """Return the text outside brackets, and the contents of each bracket."""
+    unclosed = find_unclosed_brackets(text)
+    outside = ""
+    inside = ""
+    groups: list[str] = []
+    depth = 0
+
+    for index, char in enumerate(text):
+        if char in OPENING and index not in unclosed:
+            depth += 1
+            if depth == 1:
+                continue
+        elif char in CLOSING and depth > 0:
+            depth -= 1
+            if depth == 0:
+                groups.append(inside)
+                inside = ""
+                outside += " "
+                continue
+        if depth == 0:
+            outside += char
+        else:
+            inside += char
+    return outside, groups
+
+
+def parse_ingredient(raw: str, position: int) -> Ingredient:
+    outside, groups = extract_brackets(raw)
+    match = PERCENT.search(outside)
+    percent = float(match.group(1)) if match else None
+    name = " ".join(PERCENT.sub(" ", outside).split())
+
+    children: list[Ingredient] = []
+    for group in groups:
+        for part in split_ingredients(group):
+            child = parse_ingredient(part, position=len(children) + 1)
+            if child.name:
+                children.append(child)
+            elif percent is None:
+                percent = child.percent
+
+    return Ingredient(
+        position=position, raw=raw, name=name, percent=percent, children=children
+    )
+
+
+def parse_ingredients(text: str) -> list[Ingredient]:
+    """Turn label text into ingredients, in the order they are printed."""
+    return [
+        parse_ingredient(raw, position)
+        for position, raw in enumerate(split_ingredients(text), start=1)
+    ]
