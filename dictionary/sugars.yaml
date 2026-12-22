@@ -1,0 +1,44 @@
+version: "2026-12-23"
+
+sugars:
+  - name: sugar
+    synonyms: [sucrose, cane sugar]
+    category: added_sugar
+    reason: Ordinary table sugar (sucrose).
+    source: Open Food Facts
+
+  - name: dextrose
+    synonyms: [dextrose monohydrate]
+    category: added_sugar
+    reason: Another name for glucose, usually made from corn or wheat starch.
+    source: Open Food Facts
+
+  - name: jaggery
+    synonyms: [gud, gur, cane jaggery]
+    category: added_sugar
+    reason: Unrefined sugar made by boiling down cane juice or palm sap.
+    source: Open Food Facts
+
+  - name: glucose syrup
+    synonyms: [liquid glucose]
+    category: syrup
+    reason: A sweet syrup made by breaking down starch.
+    source: Open Food Facts; liquid glucose added by hand
+
+  - name: invert sugar syrup
+    synonyms: [invert syrup, inverted syrup, liquid invert syrup]
+    category: syrup
+    reason: A syrup of glucose and fructose, made by splitting sucrose.
+    source: Open Food Facts
+
+  - name: high fructose corn syrup
+    synonyms: [isoglucose, HFCS]
+    category: syrup
+    reason: Corn syrup in which some of the glucose has been turned into fructose.
+    source: Open Food Facts; HFCS added by hand
+
+  - name: maltodextrin
+    synonyms: [maltodextrins, malto dextrin]
+    category: ambiguous
+    reason: Made from starch and often not counted as sugar, but it can raise blood glucose quickly.
+    source: Open Food Facts
