@@ -1,0 +1,54 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from app.dictionary import Category, load_dictionary
+
+PROJECT_ROOT = Path(__file__).parents[3]
+
+ENTRY = """
+  - name: {name}
+    synonyms: [{synonym}]
+    category: {category}
+    reason: Test reason
+    source: Test source
+"""
+
+
+def write_yaml(folder: Path, *entries: str) -> Path:
+    path = folder / "sugars.yaml"
+    path.write_text('version: "test"\nsugars:' + "".join(entries), encoding="utf-8")
+    return path
+
+
+def test_real_dictionary_loads():
+    dictionary = load_dictionary(PROJECT_ROOT / "dictionary" / "sugars.yaml")
+
+    categories = {entry.name: entry.category for entry in dictionary.sugars}
+    assert categories["jaggery"] == Category.ADDED_SUGAR
+
+
+def test_misspelled_category_is_rejected(tmp_path):
+    path = write_yaml(
+        tmp_path, ENTRY.format(name="dextrose", synonym="glucose", category="aded_sugar")
+    )
+
+    with pytest.raises(ValidationError, match="category"):
+        load_dictionary(path)
+
+
+def test_same_name_in_two_entries_is_rejected(tmp_path):
+    path = write_yaml(
+        tmp_path,
+        ENTRY.format(name="jaggery", synonym="gur", category="added_sugar"),
+        ENTRY.format(name="cane sugar", synonym="Gur", category="added_sugar"),
+    )
+
+    with pytest.raises(ValidationError, match="listed under both"):
+        load_dictionary(path)
+
+
+def test_missing_file_is_reported(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_dictionary(tmp_path / "missing.yaml")

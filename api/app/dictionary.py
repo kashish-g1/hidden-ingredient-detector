@@ -1,0 +1,50 @@
+from enum import StrEnum
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, model_validator
+
+
+class Category(StrEnum):
+    ADDED_SUGAR = "added_sugar"
+    SYRUP = "syrup"
+    NATURAL_SUGAR = "natural_sugar"
+    POLYOL = "polyol"
+    SWEETENER = "sweetener"
+    AMBIGUOUS = "ambiguous"
+
+
+class SugarEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    synonyms: list[str] = []
+    category: Category
+    reason: str
+    source: str
+
+
+class SugarDictionary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: str
+    sugars: list[SugarEntry]
+
+    @model_validator(mode="after")
+    def check_names_are_unique(self) -> "SugarDictionary":
+        seen: dict[str, str] = {}
+        for entry in self.sugars:
+            for name in [entry.name, *entry.synonyms]:
+                key = name.lower()
+                if key in seen:
+                    raise ValueError(
+                        f"'{name}' is listed under both '{seen[key]}' and '{entry.name}'"
+                    )
+                seen[key] = entry.name
+        return self
+
+
+def load_dictionary(path: Path) -> SugarDictionary:
+    with path.open(encoding="utf-8") as file:
+        data = yaml.safe_load(file)
+    return SugarDictionary.model_validate(data)
