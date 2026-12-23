@@ -1,0 +1,77 @@
+import pytest
+
+from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.ocr import OcrLine
+
+
+def extract(*texts: str):
+    box = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    return extract_ingredient_text(
+        [OcrLine(text=text, confidence=1, box=box) for text in texts]
+    )
+
+
+def test_only_the_ingredient_list_is_kept():
+    result = extract(
+        "Tasty Biscuits",
+        "INGREDIENTS: Wheat Flour, Sugar,",
+        "Liquid Glucose, Salt.",
+        "NUTRITION INFORMATION per 100 g",
+        "Total Sugars 25 g",
+    )
+
+    assert result.heading_found is True
+    assert result.text == "Wheat Flour, Sugar,\nLiquid Glucose, Salt."
+
+
+@pytest.mark.parametrize(
+    "heading", ["Ingredients:", "lngredients:", "INGREDIENT :", "Ingredlents", "Ingredients-"]
+)
+def test_heading_is_found_despite_reading_mistakes(heading):
+    result = extract(f"{heading} oats, honey")
+
+    assert result.heading_found is True
+    assert result.text == "oats, honey"
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [
+        "Nutritional Information",
+        "Allergen advice: see bold",
+        "CONTAINS WHEAT AND SOY",
+        "May contain nuts",
+        "Manufactured & Packed by: Example Foods",
+        "Net Wt 100 g",
+        "Best before 6 months",
+        "Store in a cool place",
+    ],
+)
+def test_list_stops_at_the_next_section(ending):
+    assert extract("Ingredients: oats, sugar", ending).text == "oats, sugar"
+
+
+@pytest.mark.parametrize(
+    "ingredients",
+    [
+        "oats, contains 2% or less of: salt, sugar",
+        "chocolate (contains milk, sugar), salt",
+        "nutritional yeast, sugar",
+    ],
+)
+def test_list_is_not_cut_short(ingredients):
+    assert extract(f"Ingredients: {ingredients}").text == ingredients
+
+
+def test_heading_with_a_colon_is_preferred():
+    result = extract("No artificial ingredients", "Ingredients: oats, honey")
+
+    assert result.text == "oats, honey"
+
+
+@pytest.mark.parametrize("texts", [("oats, sugar",), ("oats, sugar", "Ingredients:"), ()])
+def test_all_text_is_kept_when_no_list_is_found(texts):
+    result = extract(*texts)
+
+    assert result.heading_found is False
+    assert result.text == "\n".join(texts)
