@@ -1,0 +1,13 @@
+# Names in the Open Food Facts "added sugar" branch that we leave out.
+phrases:
+  # Too general to be useful
+  - syrup
+  - drink syrup
+  - monosaccharide
+  - disaccharide
+  # A fibre and a sugar alcohol, not sugars
+  - polydextrose
+  - e1200
+  - maltitol syrup
+  # A food that contains sugar, not a sugar itself
+  - caramelised peanut

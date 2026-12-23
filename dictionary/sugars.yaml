@@ -42,3 +42,123 @@ sugars:
     category: ambiguous
     reason: Made from starch and often not counted as sugar, but it can raise blood glucose quickly.
     source: Open Food Facts
+
+  - name: shakkar
+    synonyms: [shakkar powder]
+    category: added_sugar
+    reason: A powdered, less refined Indian cane sugar, close to jaggery.
+    source: Added by hand
+
+  - name: bura
+    synonyms: [boora, bura sugar]
+    category: added_sugar
+    reason: A fine, powdery Indian sugar used in sweets.
+    source: Added by hand
+
+  - name: glucose
+    synonyms: [glucose powder, grape sugar]
+    category: added_sugar
+    reason: A simple sugar, the same one as dextrose.
+    source: Open Food Facts
+
+  - name: fructose
+    synonyms: [fructose powder, fruit sugar, crystalline fructose]
+    category: added_sugar
+    reason: A simple sugar found in fruit, usually added in purified form.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: maltose
+    synonyms: [malt sugar]
+    category: added_sugar
+    reason: A sugar made of two glucose units, formed when starch breaks down.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: brown sugar
+    synonyms: [soft brown sugar, demerara sugar, muscovado sugar]
+    category: added_sugar
+    reason: Table sugar that contains some molasses.
+    source: Open Food Facts
+
+  - name: khandsari
+    synonyms: [khandsari sugar, khand]
+    category: added_sugar
+    reason: A traditional, less refined Indian cane sugar.
+    source: Added by hand
+
+  - name: mishri
+    synonyms: [misri, rock sugar]
+    category: added_sugar
+    reason: Sugar in the form of large crystals.
+    source: Added by hand
+
+  - name: corn syrup
+    synonyms: [corn syrup solids]
+    category: syrup
+    reason: A sweet syrup made by breaking down corn starch.
+    source: Open Food Facts
+
+  - name: glucose-fructose syrup
+    synonyms: [fructose-glucose syrup, glucose-fructose, fructose syrup]
+    category: syrup
+    reason: A starch syrup that contains both glucose and fructose.
+    source: Open Food Facts
+
+  - name: golden syrup
+    synonyms: [refiners syrup]
+    category: syrup
+    reason: A thick syrup made while refining cane or beet sugar.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: molasses
+    synonyms: [treacle, black treacle, cane molasses]
+    category: syrup
+    reason: The dark syrup left after sugar is crystallised.
+    source: Open Food Facts
+
+  - name: maple syrup
+    synonyms: []
+    category: syrup
+    reason: Maple tree sap boiled down into a syrup that is mostly sucrose.
+    source: Open Food Facts
+
+  - name: agave syrup
+    synonyms: [agave nectar]
+    category: syrup
+    reason: A syrup from the agave plant that is mostly fructose.
+    source: Open Food Facts
+
+  - name: rice syrup
+    synonyms: [brown rice syrup, rice malt syrup]
+    category: syrup
+    reason: A syrup made by breaking down rice starch into sugars.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: malt extract
+    synonyms: [barley malt extract, malt syrup, barley malt syrup]
+    category: syrup
+    reason: An extract of sprouted grain that is mostly maltose.
+    source: Open Food Facts
+
+  - name: honey
+    synonyms: [honey powder]
+    category: natural_sugar
+    reason: Mostly fructose and glucose, and counted as a free sugar by the WHO.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: lactose
+    synonyms: [milk sugar]
+    category: natural_sugar
+    reason: The sugar naturally found in milk.
+    source: Open Food Facts
+
+  - name: fruit juice concentrate
+    synonyms: [concentrated fruit juice, apple juice concentrate, grape juice concentrate]
+    category: natural_sugar
+    reason: Fruit juice with most of its water removed, which leaves mostly sugar.
+    source: Open Food Facts; some synonyms added by hand
+
+  - name: candied fruit
+    synonyms: [candied, crystallised fruit, candied peel]
+    category: ambiguous
+    reason: Fruit or nuts preserved in sugar.
+    source: Added by hand
