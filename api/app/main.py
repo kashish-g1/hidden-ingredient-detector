@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.config import DICTIONARY_DIR
 from app.pipeline.detect import build_detector
+from app.pipeline.ocr import RapidOcrEngine
 from app.routes import scans
 
 
@@ -12,6 +13,7 @@ from app.routes import scans
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Prepare everything the API needs before it accepts requests."""
     app.state.detector = build_detector(DICTIONARY_DIR)
+    app.state.ocr = RapidOcrEngine()
     yield
 
 
