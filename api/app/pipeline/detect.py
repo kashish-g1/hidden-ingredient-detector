@@ -2,15 +2,21 @@ import re
 from enum import StrEnum
 
 from pydantic import BaseModel
+from rapidfuzz.distance import Levenshtein
 
 from app.dictionary import GuardList, SugarDictionary, SugarEntry
 from app.pipeline.normalize import normalize_name
 from app.pipeline.separate import Ingredient
 
 
+MIN_FUZZY_LENGTH = 5
+MAX_TYPOS = 1
+
+
 class MatchMethod(StrEnum):
     EXACT = "exact"
     PHRASE = "phrase"
+    FUZZY = "fuzzy"
 
 
 class SugarMatch(BaseModel):
@@ -69,13 +75,38 @@ class SugarDetector:
             matches += self._check(child, position, inside=ingredient.name)
         return matches
 
+
+
+    
+
     def _look_up(self, name: str) -> list[tuple[SugarEntry, MatchMethod]]:
         text = normalize_name(name)
         if text in self.index:
             return [(self.index[text], MatchMethod.EXACT)]
 
         text = self.guard_pattern.sub("|", text)
-        return [
+        found = [
             (self.index[phrase], MatchMethod.PHRASE)
             for phrase in self.sugar_pattern.findall(text)
         ]
+        remaining = self.sugar_pattern.sub("|", text)
+        found += [
+            (entry, MatchMethod.FUZZY) for entry in self._find_misspelled(remaining)
+        ]
+        return found
+
+    def _find_misspelled(self, text: str) -> list[SugarEntry]:
+        """Find sugar names that are one typo away from words in the text."""
+        words = text.split()
+        found: list[SugarEntry] = []
+        for name in sorted(self.index, key=len, reverse=True):
+            if len(name) < MIN_FUZZY_LENGTH:
+                continue
+            size = len(name.split())
+            for start in range(len(words) - size + 1):
+                candidate = " ".join(words[start : start + size])
+                if Levenshtein.distance(name, candidate) <= MAX_TYPOS:
+                    found.append(self.index[name])
+                    words[start : start + size] = ["|"]
+                    break
+        return found
