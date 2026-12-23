@@ -52,3 +52,14 @@ def test_same_name_in_two_entries_is_rejected(tmp_path):
 def test_missing_file_is_reported(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_dictionary(tmp_path / "missing.yaml")
+
+
+def test_names_that_differ_only_in_punctuation_are_rejected(tmp_path):
+    path = write_yaml(
+        tmp_path,
+        ENTRY.format(name="maltodextrin", synonym="malto dextrin", category="ambiguous"),
+        ENTRY.format(name="dextrin", synonym="Malto-Dextrin", category="ambiguous"),
+    )
+
+    with pytest.raises(ValidationError, match="listed under both"):
+        load_dictionary(path)
