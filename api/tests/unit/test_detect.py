@@ -112,3 +112,37 @@ def test_longest_name_wins():
     pattern = build_phrase_pattern(["corn syrup", "corn syrup solids"])
 
     assert pattern.findall("dried corn syrup solids") == ["corn syrup solids"]
+
+
+@pytest.mark.parametrize(
+    ("label", "expected_name"),
+    [
+        ("sucrse", "sugar"),
+        ("organic sugor", "sugar"),
+        ("liquid glucosc", "glucose syrup"),
+        ("glucose syrupp", "glucose syrup"),
+    ],
+    ids=["missing letter", "inside a longer name", "wrong letter", "extra letter"],
+)
+def test_one_typo_is_still_found(label, expected_name):
+    [match] = detect(label)
+
+    assert match.sugar.name == expected_name
+    assert match.method == MatchMethod.FUZZY
+
+
+def test_sucralose_is_not_mistaken_for_sucrose():
+    assert detect("sucralose") == []
+
+
+def test_short_names_are_never_fuzzy_matched():
+    entry = DICTIONARY.sugars[0].model_copy(update={"synonyms": ["gur"]})
+    detector = SugarDetector(SugarDictionary(version="test", sugars=[entry]), GUARDS)
+
+    assert detector.detect(parse_ingredients("guar gum")) == []
+
+
+def test_correct_and_misspelled_sugars_are_both_found():
+    matches = detect("sugar and liquid glucosc")
+
+    assert [match.method for match in matches] == [MatchMethod.PHRASE, MatchMethod.FUZZY]
