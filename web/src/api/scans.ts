@@ -1,5 +1,23 @@
+export type Ingredient = {
+  position: number
+  raw: string // The words exactly as we read them on the label.
+}
+
+export type SugarMatch = {
+  position: number
+  sugar: { name: string; reason: string }
+}
+
+export type Summary = {
+  message: string
+  sugars: string[]
+  possible_sugars: string[]
+}
+
 export type ScanResult = {
-  summary: { message: string }
+  summary: Summary
+  matches: SugarMatch[]
+  ingredients: Ingredient[]
   warnings: string[]
 }
 

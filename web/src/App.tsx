@@ -1,5 +1,6 @@
 import { type ChangeEvent, useState } from 'react'
 import { type ScanResult, scanPhoto } from './api/scans'
+import IngredientList from './components/IngredientList'
 
 type Scan =
   | { status: 'idle' }
@@ -61,17 +62,23 @@ export default function App() {
       )}
 
       {scan.status === 'done' && (
-        <section role="status" className="mt-6">
-          <p className="text-xl font-semibold">{scan.result.summary.message}</p>
-          {scan.result.warnings.map((warning) => (
-            <p
-              key={warning}
-              className="mt-3 rounded-lg bg-amber-50 p-4 text-amber-900"
-            >
-              {warning}
+        <>
+          <div role="status" className="mt-6">
+            <p className="text-xl font-semibold">
+              {scan.result.summary.message}
             </p>
-          ))}
-        </section>
+            {scan.result.warnings.map((warning) => (
+              <p
+                key={warning}
+                className="mt-3 rounded-lg bg-amber-50 p-4 text-amber-900"
+              >
+                {warning}
+              </p>
+            ))}
+          </div>
+          <h2 className="mt-8 text-lg font-semibold">What we read</h2>
+          <IngredientList result={scan.result} />
+        </>
       )}
     </main>
   )
