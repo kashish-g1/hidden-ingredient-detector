@@ -6,6 +6,7 @@ SEPARATORS = ",;"
 OPENING = "([{"
 CLOSING = ")]}"
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+MAX_NESTING = 10
 
 
 class Ingredient(BaseModel):
@@ -78,8 +79,11 @@ def extract_brackets(text: str) -> tuple[str, list[str]]:
     return outside, groups
 
 
-def parse_ingredient(raw: str, position: int) -> Ingredient:
-    outside, groups = extract_brackets(raw)
+def parse_ingredient(raw: str, position: int, depth: int = 0) -> Ingredient:
+    if depth < MAX_NESTING:
+        outside, groups = extract_brackets(raw)
+    else:
+        outside, groups = raw, []
     match = PERCENT.search(outside)
     percent = float(match.group(1)) if match else None
     name = " ".join(PERCENT.sub(" ", outside).split())
@@ -87,11 +91,16 @@ def parse_ingredient(raw: str, position: int) -> Ingredient:
     children: list[Ingredient] = []
     for group in groups:
         for part in split_ingredients(group):
-            child = parse_ingredient(part, position=len(children) + 1)
+            child = parse_ingredient(part, len(children) + 1, depth + 1)
             if child.name:
                 children.append(child)
-            elif percent is None:
+                continue
+            children += child.children
+            if percent is None:
                 percent = child.percent
+
+    for number, child in enumerate(children, start=1):
+        child.position = number
 
     return Ingredient(
         position=position, raw=raw, name=name, percent=percent, children=children

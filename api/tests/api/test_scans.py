@@ -31,3 +31,12 @@ def test_bad_input_is_rejected(client, body):
     response = client.post("/api/v1/scans/text", json=body)
 
     assert response.status_code == 422
+
+
+def test_extremely_nested_brackets_do_not_crash(client):
+    text = "(" * 2000 + "sugar" + ")" * 2000
+
+    response = client.post("/api/v1/scans/text", json={"text": text})
+
+    assert response.status_code == 200
+    assert response.json()["summary"]["sugars"] == ["sugar"]
