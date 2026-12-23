@@ -83,3 +83,10 @@ def test_missing_bracket_does_not_crash():
     ingredients = parse_ingredients("flour (maida, sugar")
 
     assert [i.name for i in ingredients] == ["flour (maida", "sugar"]
+
+
+@pytest.mark.parametrize("text", ["filling [(milk, sugar)]", "filling ((milk), sugar)"])
+def test_items_in_double_brackets_are_kept(text):
+    [filling] = parse_ingredients(text)
+
+    assert [(c.position, c.name) for c in filling.children] == [(1, "milk"), (2, "sugar")]
