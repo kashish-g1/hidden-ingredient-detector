@@ -1,9 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { ScanResult } from './api/scans'
 import App from './App'
 
 const photo = new File(['a label'], 'label.jpg', { type: 'image/jpeg' })
+
+const result: ScanResult = {
+  summary: {
+    message: '1 sugar found.',
+    sugars: ['honey'],
+    possible_sugars: [],
+  },
+  matches: [
+    { position: 2, sugar: { name: 'honey', reason: 'Mostly fructose.' } },
+  ],
+  ingredients: [
+    { position: 1, raw: 'Oats' },
+    { position: 2, raw: 'Honey' },
+  ],
+  warnings: ['Some of the ingredient list was hard to read.'],
+}
 
 // Stands in for the real API, so the tests never need it to be running.
 const fakeFetch = vi.fn<typeof fetch>()
@@ -21,9 +38,7 @@ async function choosePhoto() {
 }
 
 test('sends the photo to the API', async () => {
-  fakeFetch.mockResolvedValue(
-    Response.json({ summary: { message: 'No sugars found.' }, warnings: [] }),
-  )
+  fakeFetch.mockResolvedValue(Response.json(result))
 
   await choosePhoto()
 
@@ -34,19 +49,15 @@ test('sends the photo to the API', async () => {
   expect(body.get('photo')).toBe(photo)
 })
 
-test('shows the photo, the answer and any warnings', async () => {
-  fakeFetch.mockResolvedValue(
-    Response.json({
-      summary: { message: '2 different sugars found.' },
-      warnings: ['Some of the ingredient list was hard to read.'],
-    }),
-  )
+test('shows the photo, the answer, any warnings and the ingredients', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
 
   await choosePhoto()
 
-  await screen.findByText('2 different sugars found.')
+  await screen.findByText('1 sugar found.')
   screen.getByText('Some of the ingredient list was hard to read.')
   screen.getByAltText('The label you chose')
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
 })
 
 test('blocks a second photo while the first is being read', async () => {
