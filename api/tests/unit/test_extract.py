@@ -75,3 +75,23 @@ def test_all_text_is_kept_when_no_list_is_found(texts):
 
     assert result.heading_found is False
     assert result.text == "\n".join(texts)
+
+
+def test_unclear_lines_are_counted_only_inside_the_list():
+    lines = [
+        ("Blurry logo", 0.6),
+        ("Ingredients:", 1),
+        ("#!", 0.3),
+        ("Flour, suger,", 0.7),
+        ("salt", 1),
+        ("%?", 0.4),
+        ("Nutrition Information", 0.7),
+        ("Energy", 0.6),
+    ]
+
+    result = extract_ingredient_text(
+        [OcrLine(text=text, confidence=score, box=[]) for text, score in lines]
+    )
+
+    assert result.text == "Flour, suger,\nsalt"
+    assert result.unclear_lines == 3

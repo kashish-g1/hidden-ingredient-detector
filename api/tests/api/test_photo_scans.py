@@ -12,12 +12,15 @@ from app.routes.scans import get_ocr
 class FakeOcr:
     """Returns lines we choose, so the tests are fast and predictable."""
 
-    def __init__(self, *lines: str) -> None:
+    def __init__(self, *lines: str, confidence: float = 1) -> None:
         self.lines = lines
+        self.confidence = confidence
 
     def read(self, image) -> list[OcrLine]:
-        return [OcrLine(text=line, confidence=1, box=[]) for line in self.lines]
-
+        return [
+            OcrLine(text=line, confidence=self.confidence, box=[])
+            for line in self.lines
+        ]
 
 @pytest.fixture
 def client():
@@ -59,8 +62,24 @@ def test_missing_heading_gives_a_warning(client):
     assert len(result["warnings"]) == 1
 
 
-def test_photo_without_text_is_rejected(client):
-    app.dependency_overrides[get_ocr] = lambda: FakeOcr()
+def test_unclear_text_gives_a_warning(client):
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(
+        "Ingredients: flour, honey", confidence=0.7
+    )
+
+    result = upload(client, make_photo()).json()
+
+    assert result["summary"]["sugars"] == ["honey"]
+    assert "hard to read" in result["warnings"][0]
+
+
+@pytest.mark.parametrize(
+    "ocr",
+    [FakeOcr(), FakeOcr("#!", "%?", confidence=0.3)],
+    ids=["no text", "unreadable text"],
+)
+def test_photo_without_readable_text_is_rejected(client, ocr):
+    app.dependency_overrides[get_ocr] = lambda: ocr
 
     response = upload(client, make_photo())
 

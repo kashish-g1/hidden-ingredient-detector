@@ -6,6 +6,8 @@ from rapidfuzz.distance import Levenshtein
 from app.pipeline.ocr import OcrLine
 
 MAX_HEADING_TYPOS = 2
+MIN_CONFIDENCE = 0.5  # Below this, the text is mostly nonsense.
+CLEAR_CONFIDENCE = 0.8  # Below this, expect mistakes.
 WORD = re.compile(r"[A-Za-z]+")
 
 # Text that shows the ingredient list has ended.
@@ -26,6 +28,7 @@ END_OF_LIST = re.compile(
 class IngredientText(BaseModel):
     text: str
     heading_found: bool
+    unclear_lines: int
 
 
 def find_list_start(text: str) -> int | None:
@@ -42,16 +45,31 @@ def find_list_start(text: str) -> int | None:
     return headings[0] if headings else None
 
 
+def count_unclear(lines: list[OcrLine]) -> int:
+    return sum(line.confidence < CLEAR_CONFIDENCE for line in lines)
+
+
 def extract_ingredient_text(lines: list[OcrLine]) -> IngredientText:
     """Keep only the ingredient list from everything read on the label."""
-    text = "\n".join(line.text for line in lines)
+    # An unreadable line becomes a blank one, so line numbers still match.
+    text = "\n".join(
+        line.text if line.confidence >= MIN_CONFIDENCE else "" for line in lines
+    )
     start = find_list_start(text)
     if start is not None:
-        section = text[start:].lstrip(" \n:;.-")
+        section = text[start:]
         end = END_OF_LIST.search(section)
         if end is not None:
             section = section[: end.start()]
-        section = section.strip()
-        if section:
-            return IngredientText(text=section, heading_found=True)
-    return IngredientText(text=text, heading_found=False)
+        ingredients = section.lstrip(" \n:;.-").rstrip()
+        if ingredients:
+            first = text.count("\n", 0, start)
+            last = first + len(section.splitlines())
+            return IngredientText(
+                text=ingredients,
+                heading_found=True,
+                unclear_lines=count_unclear(lines[first:last]),
+            )
+    return IngredientText(
+        text=text.strip(), heading_found=False, unclear_lines=count_unclear(lines)
+    )

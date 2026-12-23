@@ -19,7 +19,10 @@ class OcrEngine(Protocol):
 
 class RapidOcrEngine:
     def __init__(self) -> None:
-        self._ocr = RapidOCR(params={"Global.log_level": "warning"})
+        # Keep even the worst lines, so later steps know that text was missed.
+        self._ocr = RapidOCR(
+            params={"Global.log_level": "warning", "Global.text_score": 0.0}
+        )
 
     def read(self, image: np.ndarray) -> list[OcrLine]:
         """Read every line of text, with its confidence and four corners."""
