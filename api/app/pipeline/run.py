@@ -10,6 +10,10 @@ from app.pipeline.separate import Ingredient, parse_ingredients
 NO_LIST_FOUND = (
     "We couldn't find the word \"Ingredients\", so we checked all the text in the photo."
 )
+HARD_TO_READ = (
+    "Some of the ingredient list was hard to read, so sugars may be missing and "
+    "positions may be wrong. Try a closer photo, taken straight on."
+)
 
 
 class ScanResult(BaseModel):
@@ -36,18 +40,24 @@ def scan_photo(
     data: bytes, ocr: OcrEngine, detector: SugarDetector
 ) -> PhotoScanResult:
     """Run the whole pipeline, from an uploaded file to the sugars in it."""
-    lines = ocr.read(prepare_photo(data))
-    if not lines:
+    extracted = extract_ingredient_text(ocr.read(prepare_photo(data)))
+    if not extracted.text:
         raise PhotoError(
             "We couldn't read any text. Try better light, and fill the photo "
             "with the ingredient list."
         )
-    extracted = extract_ingredient_text(lines)
+
+    warnings = []
+    if not extracted.heading_found:
+        warnings.append(NO_LIST_FOUND)
+    if extracted.unclear_lines:
+        warnings.append(HARD_TO_READ)
+
     result = scan_text(extracted.text, detector)
     return PhotoScanResult(
         summary=result.summary,
         matches=result.matches,
         ingredients=result.ingredients,
         text=extracted.text,
-        warnings=[] if extracted.heading_found else [NO_LIST_FOUND],
+        warnings=warnings,
     )
