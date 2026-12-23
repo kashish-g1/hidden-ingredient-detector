@@ -1,5 +1,7 @@
-from app.dictionary import Category, SugarDictionary, SugarEntry
-from app.pipeline.detect import build_index, detect_sugars
+import pytest
+
+from app.dictionary import Category, GuardList, SugarDictionary, SugarEntry
+from app.pipeline.detect import MatchMethod, SugarDetector, build_phrase_pattern
 from app.pipeline.separate import parse_ingredients
 
 DICTIONARY = SugarDictionary(
@@ -23,8 +25,12 @@ DICTIONARY = SugarDictionary(
 )
 
 
+GUARDS = GuardList(phrases=["sugar free", "no added sugar", "sugar snap"])
+DETECTOR = SugarDetector(DICTIONARY, GUARDS)
+
+
 def detect(label: str):
-    return detect_sugars(parse_ingredients(label), build_index(DICTIONARY))
+    return DETECTOR.detect(parse_ingredients(label))
 
 
 def test_sugar_is_found_with_its_position():
@@ -67,3 +73,42 @@ def test_similar_words_are_not_matched():
 
 def test_empty_label_gives_no_matches():
     assert detect("") == []
+
+
+@pytest.mark.parametrize(
+    ("label", "expected_name"),
+    [
+        ("liquid glucose syrup", "glucose syrup"),
+        ("organic sugar", "sugar"),
+        ("dried glucose syrup powder", "glucose syrup"),
+    ],
+)
+def test_known_name_inside_a_longer_name_is_found(label, expected_name):
+    [match] = detect(label)
+
+    assert match.sugar.name == expected_name
+    assert match.method == MatchMethod.PHRASE
+
+
+def test_whole_name_is_an_exact_match():
+    [match] = detect("sugar")
+
+    assert match.method == MatchMethod.EXACT
+
+
+def test_two_sugars_in_one_ingredient_are_both_found():
+    matches = detect("sugar and glucose syrup")
+
+    assert [match.sugar.name for match in matches] == ["sugar", "glucose syrup"]
+
+
+def test_guard_does_not_hide_a_real_sugar():
+    [match] = detect("sugar free syrup with liquid glucose")
+
+    assert match.sugar.name == "glucose syrup"
+
+
+def test_longest_name_wins():
+    pattern = build_phrase_pattern(["corn syrup", "corn syrup solids"])
+
+    assert pattern.findall("dried corn syrup solids") == ["corn syrup solids"]
