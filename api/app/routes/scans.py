@@ -6,7 +6,13 @@ from pydantic import BaseModel, StringConstraints
 from app.pipeline.detect import SugarDetector
 from app.pipeline.ocr import OcrEngine
 from app.pipeline.photo import MAX_BYTES, PhotoError
-from app.pipeline.run import PhotoScanResult, ScanResult, scan_photo, scan_text
+from app.pipeline.run import (
+    BusyError,
+    PhotoScanResult,
+    ScanResult,
+    scan_photo,
+    scan_text,
+)
 
 router = APIRouter(prefix="/api/v1/scans", tags=["scans"])
 
@@ -40,6 +46,8 @@ def create_photo_scan(
         return scan_photo(data, ocr, detector)
     except PhotoError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+    except BusyError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
 
 @router.post("/text")
