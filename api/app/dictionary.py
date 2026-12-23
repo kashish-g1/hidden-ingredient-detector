@@ -62,3 +62,24 @@ def load_guards(path: Path) -> GuardList:
     with path.open(encoding="utf-8") as file:
         data = yaml.safe_load(file)
     return GuardList.model_validate(data)
+
+
+def combine(own: SugarDictionary, imported: SugarDictionary) -> SugarDictionary:
+    """Add the imported names to our own. If both have a name, ours wins."""
+    known = {
+        normalize_name(name)
+        for entry in own.sugars
+        for name in [entry.name, *entry.synonyms]
+    }
+    extra: list[SugarEntry] = []
+    for entry in imported.sugars:
+        names = [
+            name
+            for name in [entry.name, *entry.synonyms]
+            if normalize_name(name) not in known
+        ]
+        if names:
+            extra.append(
+                entry.model_copy(update={"name": names[0], "synonyms": names[1:]})
+            )
+    return SugarDictionary(version=own.version, sugars=own.sugars + extra)

@@ -4,18 +4,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.config import DICTIONARY_DIR
-from app.dictionary import load_dictionary, load_guards
-from app.pipeline.detect import SugarDetector
+from app.pipeline.detect import build_detector
 from app.routes import scans
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Prepare everything the API needs before it accepts requests."""
-    app.state.detector = SugarDetector(
-        load_dictionary(DICTIONARY_DIR / "sugars.yaml"),
-        load_guards(DICTIONARY_DIR / "guards.yaml"),
-    )
+    app.state.detector = build_detector(DICTIONARY_DIR)
     yield
 
 

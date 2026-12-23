@@ -1,10 +1,18 @@
 import re
 from enum import StrEnum
+from pathlib import Path
 
 from pydantic import BaseModel
 from rapidfuzz.distance import Levenshtein
 
-from app.dictionary import GuardList, SugarDictionary, SugarEntry
+from app.dictionary import (
+    GuardList,
+    SugarDictionary,
+    SugarEntry,
+    combine,
+    load_dictionary,
+    load_guards,
+)
 from app.pipeline.normalize import normalize_name
 from app.pipeline.separate import Ingredient
 
@@ -110,3 +118,12 @@ class SugarDetector:
                     words[start : start + size] = ["|"]
                     break
         return found
+
+    
+def build_detector(folder: Path) -> SugarDetector:
+    """Build a detector from all the dictionary files in a folder."""
+    dictionary = combine(
+        load_dictionary(folder / "sugars.yaml"),
+        load_dictionary(folder / "sugars_off.yaml"),
+    )
+    return SugarDetector(dictionary, load_guards(folder / "guards.yaml"))
