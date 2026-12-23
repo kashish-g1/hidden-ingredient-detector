@@ -6,6 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app.main import app
 from app.pipeline.ocr import OcrLine
+from app.pipeline.run import BUSY, BusyError
+from app.routes import scans
 from app.routes.scans import get_ocr
 
 
@@ -21,6 +23,7 @@ class FakeOcr:
             OcrLine(text=line, confidence=self.confidence, box=[])
             for line in self.lines
         ]
+
 
 @pytest.fixture
 def client():
@@ -101,3 +104,15 @@ def test_unusable_file_is_rejected(client, data, message):
 
 def test_missing_photo_is_rejected(client):
     assert client.post("/api/v1/scans").status_code == 422
+
+
+def test_busy_server_asks_people_to_try_again(client, monkeypatch):
+    def refuse(*args):
+        raise BusyError(BUSY)
+
+    monkeypatch.setattr(scans, "scan_photo", refuse)
+
+    response = upload(client, make_photo())
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == BUSY
