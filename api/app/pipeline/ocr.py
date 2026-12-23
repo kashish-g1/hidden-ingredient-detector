@@ -23,7 +23,8 @@ class RapidOcrEngine:
 
     def read(self, image: np.ndarray) -> list[OcrLine]:
         """Read every line of text, with its confidence and four corners."""
-        result = self._ocr(image)
+        bgr_image = image[:, :, ::-1]  # RapidOCR expects blue, green, red.
+        result = self._ocr(bgr_image)
         if result.txts is None:
             return []
         return [
