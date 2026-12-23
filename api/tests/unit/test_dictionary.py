@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.dictionary import Category, load_dictionary
+from app.dictionary import Category, load_dictionary, load_guards
 
 PROJECT_ROOT = Path(__file__).parents[3]
 
@@ -63,3 +63,17 @@ def test_names_that_differ_only_in_punctuation_are_rejected(tmp_path):
 
     with pytest.raises(ValidationError, match="listed under both"):
         load_dictionary(path)
+
+
+def test_real_guards_load():
+    guards = load_guards(PROJECT_ROOT / "dictionary" / "guards.yaml")
+
+    assert "sugar free" in guards.phrases
+
+
+def test_empty_guard_list_is_rejected(tmp_path):
+    path = tmp_path / "guards.yaml"
+    path.write_text("phrases: []", encoding="utf-8")
+
+    with pytest.raises(ValidationError, match="phrases"):
+        load_guards(path)

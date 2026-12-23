@@ -2,7 +2,7 @@ from enum import StrEnum
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.pipeline.normalize import normalize_name
 
@@ -50,3 +50,15 @@ def load_dictionary(path: Path) -> SugarDictionary:
     with path.open(encoding="utf-8") as file:
         data = yaml.safe_load(file)
     return SugarDictionary.model_validate(data)
+
+
+class GuardList(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    phrases: list[str] = Field(min_length=1)
+
+
+def load_guards(path: Path) -> GuardList:
+    with path.open(encoding="utf-8") as file:
+        data = yaml.safe_load(file)
+    return GuardList.model_validate(data)
