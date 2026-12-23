@@ -4,6 +4,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from app.pipeline.normalize import normalize_name
+
 
 class Category(StrEnum):
     ADDED_SUGAR = "added_sugar"
@@ -35,7 +37,7 @@ class SugarDictionary(BaseModel):
         seen: dict[str, str] = {}
         for entry in self.sugars:
             for name in [entry.name, *entry.synonyms]:
-                key = name.lower()
+                key = normalize_name(name)
                 if key in seen:
                     raise ValueError(
                         f"'{name}' is listed under both '{seen[key]}' and '{entry.name}'"
