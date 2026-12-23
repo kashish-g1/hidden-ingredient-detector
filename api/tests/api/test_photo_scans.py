@@ -1,0 +1,84 @@
+import io
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw, ImageFont
+
+from app.main import app
+from app.pipeline.ocr import OcrLine
+from app.routes.scans import get_ocr
+
+
+class FakeOcr:
+    """Returns lines we choose, so the tests are fast and predictable."""
+
+    def __init__(self, *lines: str) -> None:
+        self.lines = lines
+
+    def read(self, image) -> list[OcrLine]:
+        return [OcrLine(text=line, confidence=1, box=[]) for line in self.lines]
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+def make_photo(text: str = "") -> bytes:
+    image = Image.new("RGB", (1000, 200), "white")
+    font = ImageFont.load_default(size=40)
+    ImageDraw.Draw(image).text((40, 60), text, fill="black", font=font)
+    file = io.BytesIO()
+    image.save(file, "PNG")
+    return file.getvalue()
+
+
+def upload(client, data: bytes):
+    return client.post("/api/v1/scans", files={"photo": ("label.png", data)})
+
+
+def test_sugars_are_found_in_a_photo(client):
+    response = upload(client, make_photo("Ingredients: wheat flour, sugar, salt"))
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["summary"]["sugars"] == ["sugar"]
+    assert result["summary"]["first_position"] == 2
+    assert result["text"] == "wheat flour, sugar, salt"
+    assert result["warnings"] == []
+
+
+def test_missing_heading_gives_a_warning(client):
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr("wheat flour, honey")
+
+    result = upload(client, make_photo()).json()
+
+    assert result["summary"]["sugars"] == ["honey"]
+    assert len(result["warnings"]) == 1
+
+
+def test_photo_without_text_is_rejected(client):
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr()
+
+    response = upload(client, make_photo())
+
+    assert response.status_code == 422
+    assert "couldn't read any text" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [(b"not a photo", "JPEG, PNG or WebP"), (b"x" * 6_000_000, "5 MB")],
+    ids=["wrong type", "too big"],
+)
+def test_unusable_file_is_rejected(client, data, message):
+    response = upload(client, data)
+
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+def test_missing_photo_is_rejected(client):
+    assert client.post("/api/v1/scans").status_code == 422
