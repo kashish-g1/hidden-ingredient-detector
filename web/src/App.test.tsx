@@ -5,6 +5,10 @@ import type { ScanResult } from './api/scans'
 import App from './App'
 
 const photo = new File(['a label'], 'label.jpg', { type: 'image/jpeg' })
+const smallPhoto = new File(['small'], 'label.jpg', { type: 'image/jpeg' })
+
+// The pretend browser can't resize photos. photo.test.ts tests that part.
+vi.mock('./photo', () => ({ shrinkPhoto: async () => smallPhoto }))
 
 const result: ScanResult = {
   summary: {
@@ -37,7 +41,7 @@ async function choosePhoto() {
   await userEvent.upload(screen.getByLabelText('Choose a photo'), photo)
 }
 
-test('sends the photo to the API', async () => {
+test('sends the smaller photo to the API', async () => {
   fakeFetch.mockResolvedValue(Response.json(result))
 
   await choosePhoto()
@@ -46,7 +50,7 @@ test('sends the photo to the API', async () => {
   const body = options?.body as FormData
   expect(address).toBe('/api/v1/scans')
   expect(options?.method).toBe('POST')
-  expect(body.get('photo')).toBe(photo)
+  expect(body.get('photo')).toBe(smallPhoto)
 })
 
 test('shows the photo, the answer, any warnings and the ingredients', async () => {

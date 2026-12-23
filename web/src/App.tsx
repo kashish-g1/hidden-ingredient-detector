@@ -1,6 +1,7 @@
 import { type ChangeEvent, useState } from 'react'
 import { type ScanResult, scanPhoto } from './api/scans'
 import IngredientList from './components/IngredientList'
+import { shrinkPhoto } from './photo'
 
 type Scan =
   | { status: 'idle' }
@@ -22,7 +23,8 @@ export default function App() {
     setPreview(URL.createObjectURL(photo))
     setScan({ status: 'loading' })
     try {
-      setScan({ status: 'done', result: await scanPhoto(photo) })
+      const result = await scanPhoto(await shrinkPhoto(photo))
+      setScan({ status: 'done', result })
     } catch (error) {
       setScan({ status: 'failed', message: (error as Error).message })
     }
