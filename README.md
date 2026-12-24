@@ -105,8 +105,6 @@ flowchart LR
 
 ## Sources and licences
 
-The code is available under the [MIT License](LICENSE).
-
 Some names for sugar ([`sugars_off.yaml`](dictionary/sugars_off.yaml)) and the photos and products used for measuring come from [Open Food Facts](https://world.openfoodfacts.org), a database made by volunteers. They are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Other names come from [UCSF SugarScience](https://sugarscience.ucsf.edu/hidden-in-plain-sight/) and from the rules of [FSSAI](https://www.fssai.gov.in), the food authority of India.
 
 The app is a rule of thumb, not medical advice. Always check the packet, above all for allergens.
