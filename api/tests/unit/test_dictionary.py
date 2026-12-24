@@ -3,7 +3,13 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.dictionary import Category, load_claims, load_dictionary, load_guards
+from app.dictionary import (
+    Category,
+    load_allergens,
+    load_claims,
+    load_dictionary,
+    load_guards,
+)
 
 PROJECT_ROOT = Path(__file__).parents[3]
 
@@ -119,3 +125,20 @@ def test_doubtful_names_need_a_reason(tmp_path):
 
     with pytest.raises(ValidationError, match="can be in doubt"):
         load_claims(path)
+
+
+def test_real_allergens_load():
+    dictionary = load_allergens(PROJECT_ROOT / "dictionary" / "allergens.yaml")
+
+    assert "gluten" in [entry.name for entry in dictionary.allergens]
+
+
+def test_precise_allergens_come_before_general_ones(tmp_path):
+    path = tmp_path / "allergens.yaml"
+    path.write_text(
+        'version: "test"\nallergens: [{name: nuts, kinds: [almonds]}, {name: almonds}]',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValidationError, match="before its kinds"):
+        load_allergens(path)

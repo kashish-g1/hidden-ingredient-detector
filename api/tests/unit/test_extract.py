@@ -40,7 +40,11 @@ def test_heading_is_found_despite_reading_mistakes(heading):
         "Nutritional Information",
         "Allergen advice: see bold",
         "CONTAINS WHEAT AND SOY",
+        "CONTAINS OATS, BARLEY AND MILK",
+        "Contains: Hazelnuts",
+        "Contains no milk",
         "May contain nuts",
+        "Made in a factory that also handles nuts",
         "Manufactured & Packed by: Example Foods",
         "Net Wt 100 g",
         "Best before 6 months",
@@ -56,6 +60,7 @@ def test_list_stops_at_the_next_section(ending):
     [
         "oats, contains 2% or less of: salt, sugar",
         "chocolate (contains milk, sugar), salt",
+        "chocolate (cocoa, sugar, may contain nuts), honey",
         "nutritional yeast, sugar",
     ],
 )
@@ -75,6 +80,21 @@ def test_all_text_is_kept_when_no_list_is_found(texts):
 
     assert result.heading_found is False
     assert result.text == "\n".join(texts)
+
+
+def test_the_rest_of_the_label_is_kept_apart():
+    result = extract("Oat bar", "Ingredients: oats, honey. May contain nuts.", "50 g")
+
+    assert result.text == "oats, honey."
+    assert result.rest.split("\n") == ["Oat bar", "Ingredients", "May contain nuts.", "50 g"]
+
+
+def test_a_warning_is_kept_apart_without_a_heading():
+    result = extract("oats, honey", "May contain nuts")
+
+    assert result.heading_found is False
+    assert result.text == "oats, honey"
+    assert result.rest == "May contain nuts"
 
 
 def test_unclear_lines_are_counted_only_inside_the_list():

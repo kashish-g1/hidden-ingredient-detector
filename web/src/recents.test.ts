@@ -13,6 +13,7 @@ function makeResult(name: string): ScanResult {
     rating: null,
     matches: [],
     ingredients: [{ name, percent: null, children: [] }],
+    allergens: { contains: [], may_contain: [] },
     text: 'A test list.',
     warnings: [],
   }

@@ -77,6 +77,14 @@ def test_a_flavour_is_not_the_food():
     assert names(result) == ["natural mango flavouring substances"]
 
 
+@pytest.mark.parametrize("code", ["INS 211", "INS-211", "INS211", "E211", "211"])
+def test_additive_codes_can_be_written_in_many_ways(code):
+    result = check(f"Water, sugar, acidity regulator ({code})", "No preservatives")
+
+    assert result.verdict == Verdict.CONFLICTS
+    assert names(result) == [code]
+
+
 def test_cocoa_butter_is_not_butter():
     label = "Refined wheat flour (62%), palm oil, cocoa butter, butter (0.4%)"
 

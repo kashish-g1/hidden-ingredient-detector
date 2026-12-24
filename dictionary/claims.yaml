@@ -227,7 +227,7 @@ left_out:
   - name: MSG
     names: [monosodium glutamate, ajinomoto]
     rule: *additive_rule
-    listed_as: [ins 621, "621"]
+    listed_as: [ins 621]
     maybe:
       - yeast extract
       - hydrolysed vegetable protein

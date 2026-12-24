@@ -147,3 +147,40 @@ def load_claims(path: Path) -> ClaimDictionary:
     with path.open(encoding="utf-8") as file:
         data = yaml.safe_load(file)
     return ClaimDictionary.model_validate(data)
+
+
+class AllergenEntry(BaseModel):
+    """An allergen, with the names it can have on a label."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    names: list[str] = []
+    maybe: list[str] = []
+    unless: list[str] = []
+    with_oil: bool = False
+    kinds: list[str] = []
+
+
+class AllergenDictionary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: str
+    allergens: list[AllergenEntry] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_kinds(self) -> "AllergenDictionary":
+        """The precise names come first, so that they are found first."""
+        known: set[str] = set()
+        for entry in self.allergens:
+            missing = set(entry.kinds) - known
+            if missing:
+                raise ValueError(f"'{entry.name}' comes before its kinds: {missing}")
+            known.add(entry.name)
+        return self
+
+
+def load_allergens(path: Path) -> AllergenDictionary:
+    with path.open(encoding="utf-8") as file:
+        data = yaml.safe_load(file)
+    return AllergenDictionary.model_validate(data)

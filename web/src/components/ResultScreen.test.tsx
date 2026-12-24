@@ -1,9 +1,13 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, test, vi } from 'vitest'
 import type { ScanResult, SugarMatch } from '../api/scans'
 import ResultScreen from './ResultScreen'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 function makeMatch(
   label_text: string,
@@ -44,6 +48,10 @@ const cereal: ScanResult = {
     { name: 'Sugar', percent: null, children: [] },
     { name: 'Honey', percent: null, children: [] },
   ],
+  allergens: {
+    contains: [{ name: 'gluten', found_in: ['Rolled Oats'] }],
+    may_contain: [{ name: 'nuts', found_in: [] }],
+  },
   text: 'A test list.',
   warnings: [],
 }
@@ -136,4 +144,30 @@ test('has no list of sugars when there are none', () => {
 
   screen.getByRole('heading', { name: 'No sugar found' })
   expect(screen.queryByText('Why it matters')).toBeNull()
+})
+
+test('names the allergens and where they are', () => {
+  show(cereal)
+
+  const row = getRow('Allergens')
+  expect(row.textContent).toContain('Contains gluten. May contain nuts.')
+  expect(row.textContent).toContain('GlutenRolled oats')
+  expect(row.textContent).toContain("NutsThe packet's own warning")
+})
+
+test('copies the result where there is no share menu', async () => {
+  const user = userEvent.setup() // This also gives the page a clipboard.
+  show(cereal)
+
+  await user.click(screen.getByRole('button', { name: 'Share' }))
+
+  await screen.findByRole('button', { name: 'Copied' })
+  expect(await navigator.clipboard.readText()).toContain('high in sugar')
+})
+
+test('has no Share button where a page can neither share nor copy', () => {
+  vi.stubGlobal('navigator', {})
+  show(cereal)
+
+  expect(screen.queryByRole('button', { name: 'Share' })).toBeNull()
 })

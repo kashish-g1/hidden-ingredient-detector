@@ -33,11 +33,19 @@ export type Rating = {
   is_drink: boolean
 }
 
+export type Allergen = {
+  name: string
+  found_in: string[] // Ingredients. Empty if only the packet's warning names it.
+}
+
+export type Allergens = { contains: Allergen[]; may_contain: Allergen[] }
+
 export type ScanResult = {
   summary: Summary
   rating: Rating | null
   matches: SugarMatch[]
   ingredients: Ingredient[]
+  allergens: Allergens
   text: string // The ingredient list as we read it.
   warnings: string[]
 }

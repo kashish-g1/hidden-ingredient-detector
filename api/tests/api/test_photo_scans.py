@@ -57,6 +57,19 @@ def test_sugars_are_found_in_a_photo(client):
     assert result["warnings"] == []
 
 
+def test_allergens_are_found_in_the_list_and_in_the_warning(client):
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(
+        "Ingredients: wheat flour, sugar", "Contains gluten. May contain traces of nut."
+    )
+
+    result = upload(client, make_photo()).json()
+
+    assert result["allergens"] == {
+        "contains": [{"name": "gluten", "found_in": ["wheat flour"]}],
+        "may_contain": [{"name": "nuts", "found_in": []}],
+    }
+
+
 def test_missing_heading_gives_a_warning(client):
     app.dependency_overrides[get_ocr] = lambda: FakeOcr("wheat flour, honey")
 

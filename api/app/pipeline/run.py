@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import BaseModel
 
+from app.pipeline.allergens import AllergenFinder, Allergens
 from app.pipeline.analyze import (
     Rating,
     Summary,
@@ -53,6 +54,7 @@ class ScanResult(BaseModel):
 
 
 class PhotoScanResult(ScanResult):
+    allergens: Allergens
     text: str
     warnings: list[str]
 
@@ -91,9 +93,12 @@ def read_photo(data: bytes, ocr: OcrEngine) -> list[OcrLine]:
 
 
 def scan_photo(
-    data: bytes, ocr: OcrEngine, detector: SugarDetector
+    data: bytes,
+    ocr: OcrEngine,
+    detector: SugarDetector,
+    allergen_finder: AllergenFinder,
 ) -> PhotoScanResult:
-    """Run the whole pipeline, from an uploaded file to the sugars in it."""
+    """Run the whole pipeline, from an uploaded file to what's in the packet."""
     extracted = extract_ingredient_text(read_photo(data, ocr))
     if not extracted.text:
         raise PhotoError(
@@ -114,6 +119,7 @@ def scan_photo(
         rating=result.rating,
         matches=result.matches,
         ingredients=result.ingredients,
+        allergens=allergen_finder.find(result.ingredients, extracted.rest),
         text=extracted.text,
         warnings=warnings,
     )
