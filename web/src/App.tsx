@@ -6,7 +6,7 @@ import { shrinkPhoto } from './photo'
 
 type Scan =
   | { status: 'idle' }
-  | { status: 'loading' }
+  | { status: 'loading'; controller: AbortController }
   | { status: 'failed'; message: string }
   | { status: 'done'; result: ScanResult }
 
@@ -15,15 +15,23 @@ export default function App() {
   const [preview, setPreview] = useState<string>()
 
   async function handlePhoto(photo: File) {
+    const controller = new AbortController()
     if (preview) URL.revokeObjectURL(preview)
     setPreview(URL.createObjectURL(photo))
-    setScan({ status: 'loading' })
+    setScan({ status: 'loading', controller })
     try {
-      const result = await scanPhoto(await shrinkPhoto(photo))
+      const smallPhoto = await shrinkPhoto(photo)
+      const result = await scanPhoto(smallPhoto, controller.signal)
       setScan({ status: 'done', result })
     } catch (error) {
+      if (controller.signal.aborted) return // Cancelled, so nothing went wrong.
       setScan({ status: 'failed', message: (error as Error).message })
     }
+  }
+
+  function handleCancel() {
+    if (scan.status === 'loading') scan.controller.abort()
+    setScan({ status: 'idle' })
   }
 
   if (scan.status !== 'done') {
@@ -32,6 +40,7 @@ export default function App() {
         isReading={scan.status === 'loading'}
         problem={scan.status === 'failed' ? scan.message : undefined}
         onPick={handlePhoto}
+        onCancel={handleCancel}
       />
     )
   }

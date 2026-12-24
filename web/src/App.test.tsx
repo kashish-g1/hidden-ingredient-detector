@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ScanResult } from './api/scans'
@@ -87,6 +87,26 @@ test('hides the buttons while a photo is being read', async () => {
   expect(screen.queryByLabelText('Choose a photo of the label')).toBeNull()
 })
 
+test('stops the request when someone cancels', async () => {
+  fakeFetch.mockReturnValue(new Promise(() => {}))
+
+  await choosePhoto()
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  screen.getByRole('heading', { name: 'How much sugar is in it?' })
+  const options = fakeFetch.mock.lastCall?.[1]
+  expect(options?.signal?.aborted).toBe(true)
+})
+
+test('reads a photo that is dropped on the page', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+  render(<App />)
+
+  fireEvent.drop(screen.getByRole('main'), { dataTransfer: { files: [photo] } })
+
+  await screen.findByText('1 sugar found.')
+})
+
 test("shows the API's own message when it refuses a photo", async () => {
   fakeFetch.mockResolvedValue(
     Response.json({ detail: 'This photo is too small.' }, { status: 422 }),
@@ -104,7 +124,7 @@ test('shows a general message when the server breaks', async () => {
   await choosePhoto()
 
   const alert = await screen.findByRole('alert')
-  expect(alert.textContent).toBe('Something went wrong. Please try again.')
+  expect(alert.textContent).toBe('Something went wrong on our side.')
 })
 
 test("says so when the server can't be reached", async () => {

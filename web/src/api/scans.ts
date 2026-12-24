@@ -22,18 +22,24 @@ export type ScanResult = {
 }
 
 const NO_CONNECTION =
-  "We couldn't reach the server. Check your connection and try again."
-const UNKNOWN_PROBLEM = 'Something went wrong. Please try again.'
+  "We couldn't reach the server. Are you connected to the internet?"
+const UNKNOWN_PROBLEM = 'Something went wrong on our side.'
 
-export async function scanPhoto(photo: File): Promise<ScanResult> {
+/** Send a photo to the API. Aborting the signal cancels the request. */
+export async function scanPhoto(
+  photo: File,
+  signal: AbortSignal,
+): Promise<ScanResult> {
   const body = new FormData()
   body.append('photo', photo)
 
-  const response = await fetch('/api/v1/scans', { method: 'POST', body }).catch(
-    () => {
-      throw new Error(NO_CONNECTION)
-    },
-  )
+  const response = await fetch('/api/v1/scans', {
+    method: 'POST',
+    body,
+    signal,
+  }).catch(() => {
+    throw new Error(NO_CONNECTION)
+  })
   if (!response.ok) {
     throw new Error(await readErrorMessage(response))
   }
