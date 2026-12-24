@@ -1,0 +1,500 @@
+# What is printed on photos of real Indian packets, to measure the app.
+#
+# text:   the ingredient list as it is printed, also with its mistakes
+# sugars: every sugar in it, in the same order
+# maybe:  names that can be a sugar, such as "malt product". They don't count.
+# part:   we may look at the "practice" photos and fix what goes wrong. The
+#         "test" photos are only for measuring, so nothing is made to fit them.
+#
+# The photos and products come from Open Food Facts (https://openfoodfacts.org),
+# picked at random. They are available under the Open Database License, and the
+# photos under CC BY-SA. The app downloads them from there. They aren't in Git.
+
+labels:
+  - code: '8901262200196'
+    product: Amul Masti Spiced Buttermilk 200ml
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/126/220/0196/ingredients_en.58.full.jpg
+    text: >-
+      Milk solids, water, iodised salt, spices & condiments (1%), stabilizer [460(i)].
+    sugars: []
+
+  - code: '8901764012600'
+    product: Coca-Cola Original Taste
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/176/401/2600/ingredients_en.20.full.jpg
+    text: >-
+      CARBONATED WATER, SUGAR, ACIDITY REGULATOR (338), CAFFEINE (8.7 mg/100 g), COLOUR
+      (150d), FLAVOURS (NATURAL FLAVOURING SUBSTANCES).
+    sugars: [SUGAR]
+
+  - code: '8901058016222'
+    product: Maggi Pichkoo RICH TOMATO KETCHUP
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/105/801/6222/ingredients_en.19.full.jpg
+    text: >-
+      Water, Tomato paste (24.5%), Sugar, Iodized salt, Thickeners (1422 & 415), Acidity
+      regulator (260), Dehydrated onion, Dried garlic, Preservative (211) and Mixed spices.
+    sugars: [Sugar]
+
+  - code: '8901491380010'
+    product: Kurkure Solid Masti Masala
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/149/138/0010/ingredients_en.9.full.jpg
+    text: >-
+      Gram Pulse Flour, Edible Vegetable Oil (Cotton Seed, Corn, Palmolein, Ground Nut and
+      Rice Bran), Gram Pulse (9%), Lentil (9%), Peanuts (6%), Rice Flakes (5%), Potatoes,
+      Tepary Beans Flour, Iodised Salt, Black Salt Powder, Spinach Powder, Rice Powder,
+      Edible Starch, *Spices & Condiments (Red Chilli Powder, Turmeric Powder, Mango Powder,
+      Black Pepper Powder, Ginger Powder, Clove Powder, Mace Powder, Nutmeg Powder, Cumin
+      Powder, Fenugreek Seeds Powder, Coriander Powder, Bay Leaves Powder, Mint Leaves Powder,
+      Cardamom Powder, Asafoetida Powder), Acidity Regulator (INS 330), Anticaking Agent
+      (INS 551) and Synthetic Food Colour (INS 133).
+    sugars: []
+
+  - code: '8901058009729'
+    product: Maggi Masala Veg Atta Noodles
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/105/800/9729/ingredients_en.24.full.jpg
+    text: >-
+      Noodles: Wheat Flour (Atta) (84.2%), Palm oil, Iodized salt, Wheat gluten, Thickeners
+      (508 & 412), Humectants (451(i) & 452(i)) and Acidity regulators (501(i) & 500 (i)).
+      Masala *TASTEMAKER®: Dehydrated Vegetables (22%) (Carrot bits (12%), Green peas (10%))
+      Mixed spices (20.3%) (Roasted spice mix powder (5.6%) (Coriander, Turmeric, Cumin,
+      Aniseed, Black pepper, Fenugreek, Ginger, Green cardamom, Cinnamon, Clove, Nutmeg,
+      Bay leaf, Black cardamom), Onion powder, Garlic powder, Red chilli powder, Dehydrated
+      kasuri methi leaves, Red chilli bits, Coriander powder, Turmeric powder, Ginger powder,
+      Aniseed powder, Black pepper powder, Cumin powder, Cumin, Fenugreek powder, Capsicum
+      extract, Compounded asafoetida, Star anise powder, Coriander extract & Cumin extract),
+      Toasted onion flakes (Onion (17.5%), Corn oil), Wheat Flour (Atta), Sugar, Iodized
+      salt, Toasted onion powder (Onion (4.9%), Corn oil), Thickener (508), Palm oil, Flavour
+      enhancer (635), Yeast extract powder, Starch, Acidity regulator (330), Wheat gluten
+      and Mineral.
+    sugars: [Sugar]
+
+  - code: '8901030831690'
+    product: kissan mixed fruit jam
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/103/083/1690/ingredients_en.35.full.jpg
+    text: >-
+      SUGAR, MIXED FRUIT PULP BLEND - 60% (PAPAYA PULP, PEAR PULP, APPLE JUICE, BANANA PULP,
+      PINEAPPLE JUICE, ORANGE JUICE, MANGO PULP, GRAPE JUICE)#, ACIDITY REGULATOR - E330,
+      THICKENER - E440, IODISED SALT, VITAMINS & MINERAL, PRESERVATIVE - E202, NATURAL FLAVOURING
+      SUBSTANCES, FOOD COLOUR - E122.
+    sugars: [SUGAR]
+    maybe: [APPLE JUICE, PINEAPPLE JUICE, ORANGE JUICE, GRAPE JUICE]
+
+  - code: '8901491000772'
+    product: Lay's Lays american onion 80gm
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/149/100/0772/ingredients_en.16.full.jpg
+    text: >-
+      Potato, Edible Vegetable Oil (Palmolein, Sunflower Oil), *Seasoning (Sugar, Iodised
+      Salt, Milk Solids, ~Spices & Condiments, Maltodextrin, Flavour (Natural and Nature
+      Identical Flavouring Substances), Cheese Powder, Hydrolysed Vegetable Protein, Flavour
+      Enhancers (627, 631), Edible Vegetable Oil (Palm, Coconut), Anticaking Agent (551)).
+    sugars: [Sugar]
+    maybe: [Maltodextrin]
+
+  - code: '8901063023901'
+    product: Britannia Marie Gold
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/106/302/3901/ingredients_en.15.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR (MAIDA)(73%), SUGAR, REFINED PALM OIL, INVERT SUGAR SYRUP, MILK
+      SOLIDS, RAISING AGENTS [503(ii) & 500 (ii)], IODIZED SALT, EMULSIFIER(472e), CALCIUM
+      SALT, DOUGH CONDITIONER(223), VITAMINS*, FERROUS SALT AND POTASSIUM IODATE. CONTAINS
+      PERMITTED NATURAL COLOUR (150d) AND ADDED FLAVOURS[NATURE IDENTICAL & ARTIFICIAL (MILK
+      & VANILLA) FLAVOURING SUBSTANCES]
+    sugars: [SUGAR, INVERT SUGAR SYRUP]
+
+  - code: '8906010500498'
+    product: balaji wafers tomato twist
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/601/050/0498/ingredients_en.5.full.jpg
+    text: >-
+      Potato (87%), Edible Vegetable Oil (Palmolein), Sugar, Iodized Salt, Maltodextrin,
+      Spices & Condiments (Chilli Powder, Cumin Powder, Clove Powder, Cinnamon), Dehydrated
+      Vegetable Powder (Tomato (1%), Onion, Garlic), Acidity Regulator (INS 296, INS 330),
+      Anticaking Agent (INS 551), Flavour Enhancer (INS 627, INS 631).
+    sugars: [Sugar]
+    maybe: [Maltodextrin]
+
+  - code: '8904004400045'
+    product: Haldiram's
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/400/440/0045/ingredients_en.12.full.jpg
+    text: >-
+      Tepary Beans (Moth Dal) Flour, Refined Cotton Seed Oil, Bengal Gram Flour (Besan),
+      Edible Common Salt, Red Chilli Powder, Clove Powder, Black Pepper, Dried Ginger Powder,
+      Cardamom, Bay Leaves, Nutmeg, Ajwain, Coriander Seeds & Cinnamon
+    sugars: []
+
+  - code: '8902579002299'
+    product: Parle Agro Smoodh chocolate
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/257/900/2299/ingredients_en.9.full.jpg
+    text: >-
+      WATER, DOUBLE TONED MILK (40%), SUGAR, WHEY POWDER, MILK SOLIDS, COCOA SOLIDS (1%),
+      MALT EXTRACT, EMULSIFIERS AND STABILIZERS [INS 460(i), INS 471, INS 466, INS 407,
+      INS 340, INS 452], NATURE IDENTICAL FLAVOURING SUBSTANCE (CHOCOLATE) AND IODISED SALT.
+    sugars: [SUGAR, MALT EXTRACT]
+
+  - code: '8901063092853'
+    product: Britannia Good Day cashew cookie
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/106/309/2853/ingredients_en.14.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR, SUGAR, EDIBLE VEGETABLE OIL (PALM), SUGAR, CASHEW BUTS(4.5%),
+      INTERESTERIFIED VEGETABLE FAT, COCOA SOLIDS (3%), INVERT SYRUP, MILK SOLIDS, BUTTER(0.6%)
+      RAISING AGENTS [503(II), 500(II), IODISED SALT AND EMULSIFIER(322, 471, 472E). CONTAINS
+      ADDED FLAVOURS [NATURE IDENTICAL AND ARTIFICIAL FLAVOURING SUBSTANCES - MILK AND VANILLA]
+    sugars: [SUGAR, SUGAR, INVERT SYRUP]
+
+  - code: '8906009532356'
+    product: MAX PROTEIN CHOCOLAMOND SNACK BAR
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/600/953/2356/ingredients_en.25.full.jpg
+    text: >-
+      Protein Blend (29%) (Soy Nuggets, Whey Protein Concentrate, Calcium Caseinate, Soy
+      Concentrate), Dietary Fiber (16%) (Fructooligosacharide), Dark Compound No Added Sugar
+      (12%) (Maltitol, Edible Vegetable Fat (Hydrogenated), Cocoa Solids, Emulsifier (Soy
+      Lecithin)), Maltitol, Whole Grain Rolled Oats (8%), Almonds (7%), Brown Rice Crispy,
+      Edible Vegetable Oil (High Oleic Sunflower Oil), Humectant (Glycerine), Cocoa Powder,
+      Cocoa Mass, Flaxseeds, Tribasic Calcium Phosphate, Emulsifier (Soy Lecithin), Binding
+      Agent (Guar Gum), Soy Protein Isolate, Salt and Citric Acid, Antioxidants (Vitamin
+      C), Added Vitamins and Minerals.
+    sugars: []
+
+  - code: '8901063142015'
+    product: Britannia Digestive Nutri Choice
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/106/314/2015/ingredients_en.12.full.jpg
+    text: >-
+      WHEAT FLOUR (ATTA) (63%), REFINED PALM OIL, SUGAR, WHEAT BRAN (4.7%), LIQUID GLUCOSE,
+      MILK SOLIDS, MALTODEXTRIN, RAISING AGENTS [500(ii) & 503(ii)], IODISED SALT, EMULSIFIERS
+      [322(i), 471 & 472e], NATURAL, NATURE IDENTICAL & ARTIFICIAL (VANILLA) FLAVOURING
+      SUBSTANCES, MALT EXTRACT AND DOUGH CONDITIONER (223).
+    sugars: [SUGAR, LIQUID GLUCOSE, MALT EXTRACT]
+    maybe: [MALTODEXTRIN]
+
+  - code: '8906010500481'
+    product: Balaji Crunchm
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/601/050/0481/ingredients_en.5.full.jpg
+    text: >-
+      POTATO (87%), EDIBLE VEGETABLE OIL (PALMOLEIN), SUGAR, EDIBLE COMMON SALT, MALTODEXTRIN,
+      SPICES & CONDIMENTS (CHILLI, CUMIN, CLOVE, CINNAMON), DEHYDRATED VEGETABLE POWDER
+      (TOMATO (1%), ONION, GARLIC), ACIDITY REGULATOR (INS 296, INS 330), ANTICAKING AGENT
+      (INS 551), FLAVOUR ENHANCER (INS 627, INS 631), NATURAL & NATURE IDENTICAL FLAVOURING
+      SUBSTANCES (TOMATO).
+    sugars: [SUGAR]
+    maybe: [MALTODEXTRIN]
+
+  - code: '8901058015171'
+    product: Nestlé Nestle KitKat
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/105/801/5171/ingredients_en.13.full.jpg
+    text: >-
+      Sugar, Milk solids (16.2%), Fractionated vegetable fat, Hydrogenated vegetable fats,
+      Refined Wheat flour (Maida), Cocoa solids (4.5%), Emulsifier (Soya lecithin), Yeast,
+      Raising agent (500(ii)), Artificial (Vanilla) flavouring substance, Iodised salt,
+      Flour treatment agent (516) and Nature-Identical flavouring substance.
+    sugars: [Sugar]
+
+  - code: '8901719129988'
+    product: Parle Happy happy - Parl
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/171/912/9988/ingredients_en.16.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR (MAIDA), SUGAR, REFINED PALM OIL, CHOCO CHIPS (8.4%) [SUGAR, EDIBLE
+      VEGETABLE FAT (HYDROGENATED OILS ), COCOA SOLIDS, DEXTROSE, EMULSIFIER ( SOY LECITHIN
+      ) AND ARTIFICIAL FLAVOURING SUBSTANCES (VANILLA)], INVERT SUGAR SYRUP, COCOA SOLIDS
+      (0.5%), IODISED SALT, RAISING AGENTS [503 (ii), 500 (ii)] AND EMULSIFIER OF VEGETABLE
+      ORIGIN (472e) CONTAINS PERMITTED NATURAL FOOD COLOURS [ 150c, 150d ] AND ADDED FLAVOUR
+      (ARTIFICIAL FLAVOURING SUBSTANCES - CHOCOLATE ).
+    sugars: [SUGAR, SUGAR, DEXTROSE, INVERT SUGAR SYRUP]
+
+  - code: '8904004403718'
+    product: Haldiram's Moong Dal
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/400/440/3718/ingredients_en.7.full.jpg
+    text: >-
+      Split Pulse Moong (Moong Dal) (77 %), Refined Cotton Seed Oil & Iodised Salt.
+    sugars: []
+
+  - code: '8901030902369'
+    product: Knorr hot & sour veg soup
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/103/090/2369/ingredients_en.7.full.jpg
+    text: >-
+      Potato Starch, Maltodextrin, Sugar, Iodised Salt, #Dehydrated Vegetables (Onion (5.9%),
+      Carrot Flakes (1.4%), Garlic Bits (1.1%) and Leeks (0.4%)), Hydrolyzed Vegetable Protein,
+      Flavours - Nature Identical Flavouring Substances (Soya Sauce), Thickener - 415, Spices
+      & Condiments (Chillies (1.5%)), Hydrogenated Palm Oil, Food Colour - Caramel IV, Acidity
+      Regulator -296, Anti caking agent - 551, Flavour Enhancer - 627 & 631, Oleoresin Chilli.
+    sugars: [Sugar]
+    maybe: [Maltodextrin]
+
+  - code: '8901491503051'
+    product: Lay's West Indies' Hot 'n' Sweet Chilli flavor
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/149/150/3051/ingredients_en.34.full.jpg
+    text: >-
+      Potato (80%), Edible Vegetable Oil≈, *Seasoning (Sugar, Maltodextrin, Iodised Salt,
+      Spices and Condiments, Flavour (Natural and Nature Identical Flavouring Substances),
+      Flavour Enhancers (627, 631), Edible Vegetable Oil (Palm, Sunflower, Peanut), Hydrolysed
+      Vegetable Protein, Cocoa Solids, Lactose).
+    sugars: [Sugar, Lactose]
+    maybe: [Maltodextrin]
+
+  - code: '8904043551548'
+    product: Modern 100% Whole Wheat Bread
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/404/355/1548/ingredients_en.17.full.jpg
+    text: >-
+      Whole Wheat Flour (Atta) (57.3%)~, Sugar, Gluten, Yeast, Edible Vegetable Oil (Refined
+      Soyabean Oil), Iodized Salt, Milk Solids, Oat Flour, Soya Flour, Preservatives (282,
+      200), Malt Product, Acidity Regulators [341(i), 260, 297], Emulsifier (471), Flour
+      Treatment Agent (510) and Antioxidant (300).
+    sugars: [Sugar]
+    maybe: [Malt Product]
+
+  - code: '8901058903164'
+    product: Nestlé KitKat win gold
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/105/890/3164/ingredients_en.23.full.jpg
+    text: >-
+      Sugar, Milk solids (16.2%), Fractionated vegetable fat, Hydrogenated vegetable fats,
+      Refined Wheat flour (Maida), Cocoa solids (4.5%), Emulsifier (Soya lecithin), Yeast,
+      Raising agent (500(ii)), Artificial (Vanilla) flavouring substance, Iodised salt,
+      Flour treatment agent (516) and Nature-Identical flavouring substance.
+    sugars: [Sugar]
+
+  - code: '8901058023787'
+    product: Maggi 2-minute noodles masala taste
+    part: practice
+    photo: https://images.openfoodfacts.org/images/products/890/105/802/3787/ingredients_en.8.full.jpg
+    text: >-
+      Noodles: Refined wheat flour (Maida), Palm oil, Iodized salt, Wheat gluten, Thickeners
+      (508 & 412), Acidity regulators (501(i) & 500(i)) and Humectant (451(i)). Masala *TASTEMAKER®:
+      Mixed Spices (26.2%) (Onion powder, Coriander powder, Red chilli powder, Turmeric
+      powder, Garlic powder, Cumin powder, Aniseed powder, Ginger powder, Fenugreek powder,
+      Black pepper powder, Toasted onion powder, Clove powder, Green cardamom powder, Nutmeg
+      powder), Hydrolysed groundnut protein, Refined wheat flour (Maida), Sugar, Starch,
+      Palm oil, Iodized salt, Thickener (508), Acidity regulator (330), Flavour enhancer
+      (635), Colour (150d), Mineral and Wheat gluten.
+    sugars: [Sugar]
+
+  - code: '8901719130144'
+    product: Parle Biscuits PVT Ltd Parle Hide & Seek Cookies
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/171/913/0144/ingredients_en.31.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR (MAIDA), SUGAR, CHOCO CHIPS (17.3%) [SUGAR, EDIBLE VEGETABLE FAT
+      (HYDROGENATED OILS), COCOA SOLIDS, DEXTROSE, EMULSIFIER (SOY LECITHIN) AND ARTIFICIAL
+      FLAVOURING SUBSTANCES (VANILLA)], REFINED PALM OIL, CHOCOLATE (5.8%) [SUGAR, COCOA
+      SOLIDS, COCOA BUTTER, DEXTROSE, EMULSIFIER (SOY LECITHIN) AND ARTIFICIAL FLAVOURING
+      SUBSTANCES - VANILLA], INVERT SUGAR SYRUP, RAISING AGENTS [503(ii), 500(ii)], COCOA
+      SOLIDS, IODISED SALT, ARTIFICIAL (VANILLA) FLAVOURING SUBSTANCES AND EMULSIFIER OF
+      VEGETABLE ORIGIN [472e].
+    sugars: [SUGAR, SUGAR, DEXTROSE, SUGAR, DEXTROSE, INVERT SUGAR SYRUP]
+
+  - code: '8901262172448'
+    product: Amul Chocolate Brownie
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/126/217/2448/ingredients_en.16.full.jpg
+    text: >-
+      Milk solids, sugar, chocolate brownie (8%) [refined wheat flour, cocoa solids, sugar,
+      milk solids, stabilizer (415), iodized salt], cocoa solids, emulsifier (471), stabilizers
+      (407, 466, 415, 412).
+    sugars: [sugar, sugar]
+
+  - code: '8901491101837'
+    product: Lay's Lays Classics Salted 20rs
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/149/110/1837/ingredients_en.7.full.jpg
+    text: >-
+      Potato, Edible Vegetable Oil (Palmolein Oil, Rice Bran Oil), Salt (1%).
+    sugars: []
+
+  - code: '8901030877131'
+    product: Hellmann's Real Mayonnaise
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/103/087/7131/ingredients_en.23.full.jpg
+    text: >-
+      Refined Soybean Oil (Fortified with Vitamin A & D), Water, Sugar, Thickeners-E 1442,
+      E 1450, Natural Vinegar, Iodised Salt, Spices & Condiments, Lemon Juice Concentrate,
+      Preservative-E 202, Nature Identical and Natural Flavouring Substances, Sequestrant-E
+      385.
+    sugars: [Sugar, Lemon Juice Concentrate]
+
+  - code: '8901764012273'
+    product: Coca-Cola Coca Cola Coke Brand 750ml
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/176/401/2273/ingredients_en.15.full.jpg
+    text: >-
+      CARBONATED WATER, SUGAR, ACIDITY REGULATOR (338), CAFFEINE. CONTAINS PERMITTED NATURAL
+      COLOUR (150d) AND ADDED FLAVOURS (NATURAL FLAVOURING SUBSTANCES).
+    sugars: [SUGAR]
+
+  - code: '8901063017627'
+    product: Britannia Brit 50-50 maska chaska 40g (20)
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/106/301/7627/ingredients_en.9.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR (MAIDA), REFINED PALM & PALMOLEIN OIL, SUGAR, LIQUID GLUCOSE,
+      RAISING AGENTS [503(ii), 341(ii), 500(ii) & 450(i)], BUTTER (1.2%), BLACK SALT, MILK
+      SOLIDS, DEHYDRATED VEGETABLE (CHIVES) (1%), IODISED SALT, NATURE IDENTICAL FLAVOURING
+      SUBSTANCE, DOUGH CONDITIONER (223) AND IMPROVERS [1101(i) & XYLANASE].
+    sugars: [SUGAR, LIQUID GLUCOSE]
+
+  - code: '8906010500023'
+    product: Balaji POTATO WAFERS
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/601/050/0023/ingredients_en.12.full.jpg
+    text: >-
+      POTATO (89%), EDIBLE VEGETABLE OIL (PALMOLEIN), EDIBLE COMMON SALT (0.4%).
+    sugars: []
+
+  - code: '8901491103046'
+    product: Kurkure Green chutney
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/149/110/3046/ingredients_en.10.full.jpg
+    text: >-
+      Cereal Products (65%), (Rice Meal (43%), Corn Meal (22%)), Edible Vegetable Oil (Rice
+      Bran Oil), *Seasoning (Rice Flour, Iodised Salt, ~Spices & Condiments, Sugar, Flavour
+      (Natural and Nature Identical Flavouring Substances), Herb (Parsley), Salt Substitute
+      (Potassium Chloride), Black Rock Salt, Acidity Regulators (330, 334), Edible Vegetable
+      Oil (Peanut Oil), Colours (160c, 150d), Tamarind Powder), Gram Meal (0.5%).
+    sugars: [Sugar]
+
+  - code: '8904083303077'
+    product: Milky Mist Farm Fresh Sahi Plain Yoghurt
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/408/330/3077/ingredients_en.5.full.jpg
+    text: >-
+      Pasteurized Toned Milk & Active Lactic Culture.
+    sugars: []
+
+  - code: '8901030902932'
+    product: Kissan Fresh Tomato Ketchup
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/103/090/2932/ingredients_en.12.full.jpg
+    text: >-
+      WATER, TOMATO PASTE# (28%), SUGAR, IODISED SALT, ACIDITY REGULATOR - E260, STABILIZERS
+      - E1422, E415, PRESERVATIVE - E211, ONION POWDER, GARLIC POWDER, SPICES AND CONDIMENTS.
+    sugars: [SUGAR]
+
+  - code: '8901058005233'
+    product: Kitkat mini chocolate coated wafer
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/105/800/5233/ingredients_en.17.full.jpg
+    text: >-
+      Sugar, Milk solids (16.2%), Fractionated vegetable fat, Hydrogenated vegetable fats,
+      Refined Wheat flour (Maida), Cocoa solids (4.5%), Emulsifier (Soya lecithin), Yeast,
+      Raising agent (500(ii)), Artificial (Vanilla) flavouring substance, Iodised salt,
+      Flour treatment agent (516) and Nature-Identical flavouring substance
+    sugars: [Sugar]
+
+  - code: '8909106018327'
+    product: Boost
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/910/601/8327/ingredients_en.17.full.jpg
+    text: >-
+      Cereal Extract (50%) (Barley, Wheat, Millet), Malted Barley (21%), Sugar, Wheat Flour
+      (Atta), Milk Solids (6%), Minerals, Natural Colour (INS 150c), Wheat Gluten, Acidity
+      Regulators [INS 501(ii), INS 500(ii)], Edible Iodised Salt, Cocoa Powder, Vitamins,
+      Nature Identical Flavouring Substances, Soy Protein Isolate.
+    sugars: [Sugar]
+    maybe: [Malted Barley]
+
+  - code: '8904043926612'
+    product: TATA Salt Himalayan Rock Salt
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/404/392/6612/ingredients_en.11.full.jpg
+    text: >-
+      Rock Salt (Sendha Namak), Potassium Iodate
+    sugars: []
+
+  - code: '8904327600405'
+    product: Myfitness Chocolate Peanut Butter
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/432/760/0405/ingredients_en.19.full.jpg
+    text: >-
+      Roasted Peanuts (83%), Dark Chocolate (10%), Sugar, Salt, Stabilizer (INS471).
+    sugars: [Sugar]
+
+  - code: '8902346034867'
+    product: Without a name
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/234/603/4867/ingredients_en.11.full.jpg
+    text: >-
+      Water, Sucrose (5.63%), Reconstituted to (10.5%) Orange Juice from Orange Juice Concentrate,
+      Glucose (1.64%), Acidity Regulators [INS 330, INS 331(i), INS 339(i)], Nature Identical
+      Flavouring Substance (Orange) and Natural Flavour, Sodium Chloride, Potassium Chloride,
+      Magnesium Sulphate, CalciumLactate, Permitted Class II Preservatives (INS 202, INS
+      211) & Colour (INS 110)
+    sugars: [Sucrose, Orange Juice Concentrate, Glucose]
+    maybe: [Orange Juice]
+
+  - code: '8901063093522'
+    product: Britannia Good Day - Cashew Cookies
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/106/309/3522/ingredients_en.10.full.jpg
+    text: >-
+      REFINED WHEAT FLOUR (MAIDA), EDIBLE VEGETABLE OIL (PALM), SUGAR, CASHEW NUTS (4.5%),
+      INVERT SYRUP, MILK SOLIDS, BUTTER (0.6%), RAISING AGENTS [503(ii) & 500(ii)], IODISED
+      SALT AND EMULSIFIERS (322, 471, 472e). CONTAINS ADDED FLAVOURS [NATURE IDENTICAL AND
+      ARTIFICIAL (MILK AND VANILLA) FLAVOURING SUBSTANCES]
+    sugars: [SUGAR, INVERT SYRUP]
+
+  - code: '8901058000290'
+    product: Nestlé maggi
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/105/800/0290/ingredients_en.7.full.jpg
+    text: >-
+      NOODLES: Refined wheat flour (Maida), Palm oil, Iodized salt, Wheat gluten, Thickeners
+      (508 & 412), Acidity regulators (501(i) & 500(i)) and Humectant (451(i)). MASALA *TASTEMAKER®:
+      Mixed spices (25.6%) (Onion powder, Coriander powder, Turmeric powder, Red chilli
+      powder, Garlic powder, Cumin powder, Aniseed powder, Ginger powder, Fenugreek powder,
+      Black pepper powder, Clove powder, Green cardamom powder & Nutmeg powder), Refined
+      wheat flour (Maida), Hydrolysed groundnut protein, Sugar, Palm oil, Starch, Iodized
+      salt, Thickener (508), Flavour enhancer (635), Toasted onion flakes, Acidity regulator
+      (330), Colour (150d), Mineral and Wheat gluten.
+    sugars: [Sugar]
+
+  - code: '8901088000345'
+    product: Parachute Coconut oil
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/108/800/0345/ingredients_en.17.full.jpg
+    text: >-
+      Coconut Oil.
+    sugars: []
+
+  - code: '8906001023043'
+    product: Gowardhan pure cow ghee 500ml
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/600/102/3043/ingredients_en.11.full.jpg
+    text: >-
+      MILK FAT
+    sugars: []
+
+  - code: '8901491103794'
+    product: Pepsico Quaker Oats
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/149/110/3794/ingredients_en.43.full.jpg
+    text: >-
+      ROLLED OAT FLAKES~
+    sugars: []
+
+  - code: '8906032018513'
+    product: Patanjali Doodh Biscuits
+    part: test
+    photo: https://images.openfoodfacts.org/images/products/890/603/201/8513/ingredients_en.5.full.jpg
+    text: >-
+      Wheat Flour (Atta- 58.6%), Edible Vegetable Oil (Palm), Sugar, Liquid Glucose, Milk
+      Solids (1.7%), Iodized Salt, Leavening agents [INS-500(ii), INS 503(ii), INS- 341(i)],
+      Cheese, Dough Conditioner (INS 223), Antioxidant (INS 319), Emulsifier [INS 322(i)].
+      Natural, Nature Identical Artificial Flavouring Substances (Milk & Vanilla).
+    sugars: [Sugar, Liquid Glucose]

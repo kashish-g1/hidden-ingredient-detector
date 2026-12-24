@@ -113,6 +113,16 @@ def test_a_sentence_after_the_list_is_not_part_of_the_last_ingredient(text):
     assert flavours.name.lower() == "contains added flavours"
 
 
+def test_a_footnote_is_not_part_of_the_last_ingredient():
+    label = "Potato, *Seasoning (sugar, salt).\n*As flavouring agent."
+
+    potato, seasoning, footnote = parse_ingredients(label)
+
+    assert seasoning.name == "Seasoning"
+    assert [child.name for child in seasoning.children] == ["sugar", "salt"]
+    assert footnote.name == "As flavouring agent"
+
+
 def test_contains_in_the_middle_of_a_name_stays_there():
     [milk] = parse_ingredients("milk solids contains lactose")
 

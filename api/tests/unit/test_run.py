@@ -8,6 +8,7 @@ from PIL import Image
 
 from app.pipeline import run
 from app.pipeline.ocr import OcrLine
+from tests.helpers import make_line
 
 
 class SlowOcr:
@@ -24,7 +25,7 @@ class SlowOcr:
         self.most_active = max(self.most_active, self.active)
         time.sleep(0.02)
         self.active -= 1
-        return [OcrLine(text="Ingredients: honey", confidence=1, box=[])]
+        return [make_line("Ingredients: honey")]
 
 
 @pytest.fixture

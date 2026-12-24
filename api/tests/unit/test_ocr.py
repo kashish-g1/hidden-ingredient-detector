@@ -6,12 +6,20 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from app.config import PROJECT_ROOT
+from app.pipeline.layout import LIST_GAP, arrange
 from app.pipeline.ocr import RapidOcrEngine
 
 
 @pytest.fixture(scope="module")
 def engine():
     return RapidOcrEngine()
+
+
+TEXTS = [
+    "Ingredients: wheat flour, sugar,",
+    "liquid glucose, palm oil, cocoa solids,",
+    "milk solids, salt",
+]
 
 
 def draw_label(*lines: str) -> np.ndarray:
@@ -32,11 +40,51 @@ def test_lines_are_read_in_order(engine):
     assert "liquid glucose" in lines[1].text
 
 
-def test_each_line_has_a_confidence_and_four_corners(engine):
+def test_each_line_has_a_confidence_and_a_place(engine):
     [line] = engine.read(draw_label("invert sugar syrup"))
 
     assert 0.5 < line.confidence <= 1
-    assert len(line.box) == 4
+    assert line.height == pytest.approx(50, abs=20)
+    assert line.path[0] == pytest.approx((40, 65), abs=20)
+    assert line.path[-1] == pytest.approx((380, 65), abs=60)
+
+
+def wrap_around_can(label: np.ndarray) -> np.ndarray:
+    """Bend a label: its middle comes lower than its left and right end."""
+    width = label.shape[1]
+    shifts = 100 * np.sin(np.linspace(0, np.pi, width))
+    taller = np.pad(label, ((0, 120), (0, 0), (0, 0)), constant_values=255)
+    columns = [np.roll(taller[:, x], int(shifts[x]), axis=0) for x in range(width)]
+    return np.stack(columns, axis=1)
+
+
+def test_bent_lines_are_read_like_straight_ones(engine):
+    lines = engine.read(wrap_around_can(draw_label(*TEXTS)))
+
+    assert [line.text for line in lines] == TEXTS
+
+
+@pytest.mark.parametrize("quarter_turns", [1, 2, 3])
+def test_a_photo_can_be_sideways_or_upside_down(engine, quarter_turns):
+    photo = np.rot90(draw_label(*TEXTS), quarter_turns)
+
+    [block] = arrange(engine.read(photo), LIST_GAP)
+
+    assert [row.text for row in block] == TEXTS
+
+
+def test_a_tilted_label_is_read_upright_and_from_closer(engine):
+    label = Image.fromarray(draw_label(*TEXTS))
+    tilted = np.array(label.rotate(15, expand=True, fillcolor="white"))
+    photo = np.pad(tilted, ((500, 500), (500, 500), (0, 0)), constant_values=255)
+
+    lines = engine.read(photo)
+
+    assert [line.text for line in lines] == TEXTS
+    for line in lines:
+        (start_x, start_y), (_, end_y) = line.path[0], line.path[-1]
+        assert start_x < 200  # In the photo itself, the text starts after 500.
+        assert end_y == pytest.approx(start_y, abs=10)
 
 
 def test_blank_image_gives_no_lines(engine):

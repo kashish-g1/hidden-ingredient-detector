@@ -10,20 +10,17 @@ from app.pipeline.photo import MAX_BYTES
 from app.pipeline.run import BUSY, BusyError
 from app.routes import scans
 from app.routes.dependencies import get_ocr
+from tests.helpers import make_line, make_paragraph
 
 
 class FakeOcr:
     """Returns lines we choose, so the tests are fast and predictable."""
 
-    def __init__(self, *lines: str, confidence: float = 1) -> None:
+    def __init__(self, lines: list[OcrLine]) -> None:
         self.lines = lines
-        self.confidence = confidence
 
     def read(self, image) -> list[OcrLine]:
-        return [
-            OcrLine(text=line, confidence=self.confidence, box=[])
-            for line in self.lines
-        ]
+        return self.lines
 
 
 @pytest.fixture
@@ -59,9 +56,10 @@ def test_sugars_are_found_in_a_photo(client):
 
 
 def test_allergens_are_found_in_the_list_and_in_the_warning(client):
-    app.dependency_overrides[get_ocr] = lambda: FakeOcr(
+    lines = make_paragraph(
         "Ingredients: wheat flour, sugar", "Contains gluten. May contain traces of nut."
     )
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
 
     result = upload(client, make_photo()).json()
 
@@ -71,8 +69,23 @@ def test_allergens_are_found_in_the_list_and_in_the_warning(client):
     }
 
 
+def test_a_nutrition_table_next_to_the_list_is_left_out(client):
+    lines = [
+        *make_paragraph("Ingredients: potato, salt,", "spices"),
+        make_line("Total Sugars (g)", left=430, top=5, width=200),
+        make_line("10.6 g", left=430, top=55, width=80),
+    ]
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
+
+    result = upload(client, make_photo()).json()
+
+    assert result["text"] == "potato, salt,\nspices"
+    assert result["matches"] == []
+
+
 def test_missing_heading_gives_a_warning(client):
-    app.dependency_overrides[get_ocr] = lambda: FakeOcr("wheat flour, honey")
+    lines = make_paragraph("wheat flour, honey")
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
 
     result = upload(client, make_photo()).json()
 
@@ -81,9 +94,8 @@ def test_missing_heading_gives_a_warning(client):
 
 
 def test_unclear_text_gives_a_warning(client):
-    app.dependency_overrides[get_ocr] = lambda: FakeOcr(
-        "Ingredients: flour, honey", confidence=0.7
-    )
+    lines = make_paragraph("Ingredients: flour, honey", confidence=0.7)
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
 
     result = upload(client, make_photo()).json()
 
@@ -94,7 +106,7 @@ def test_unclear_text_gives_a_warning(client):
 
 @pytest.mark.parametrize(
     "ocr",
-    [FakeOcr(), FakeOcr("#!", "%?", confidence=0.3)],
+    [FakeOcr([]), FakeOcr(make_paragraph("#!", "%?", confidence=0.3))],
     ids=["no text", "unreadable text"],
 )
 def test_photo_without_readable_text_is_rejected(client, ocr):

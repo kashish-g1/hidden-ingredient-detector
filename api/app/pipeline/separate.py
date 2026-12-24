@@ -6,10 +6,13 @@ from pydantic import BaseModel, PlainSerializer
 SEPARATORS = ",;"
 OPENING = "([{"
 CLOSING = ")]}"
+BRACKET = re.compile(f"[{re.escape(OPENING)}]")
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
-# "Contains added flavours" often follows the list without a comma.
+# A new sentence isn't part of the last ingredient, such as "Contains added
+# flavours" or "*As flavouring agent" after "Seasoning (sugar, salt)."
 STATEMENT = re.compile(
-    r"(?:^|(?<=[.)\]}]\s))contains\b", re.IGNORECASE | re.MULTILINE
+    r"(?:^|(?<=[.)\]}]\s))contains\b | (?<=[)\]}]\.\s)\S",
+    re.IGNORECASE | re.MULTILINE | re.VERBOSE,
 )
 FOOTNOTE_MARKS = "*†‡#^"
 MAX_NESTING = 10
@@ -34,6 +37,11 @@ class Ingredient(BaseModel):
     percent: float | None = None
     share: Share | None = None
     children: list["Ingredient"] = []
+
+    @property
+    def words_before_brackets(self) -> str:
+        """This says what the brackets are about: "Flavours" in "Flavours (milk)"."""
+        return BRACKET.split(self.raw, maxsplit=1)[0]
 
 
 def find_unclosed_brackets(text: str) -> set[int]:
