@@ -8,6 +8,7 @@ import {
 } from '../result'
 import Fold from './Fold'
 import IngredientText from './IngredientText'
+import Photo from './Photo'
 
 const WHO_GUIDELINE = 'https://www.who.int/publications/i/item/9789241549028'
 const INDIAN_RULE =
@@ -15,7 +16,7 @@ const INDIAN_RULE =
 const CHILEAN_RULE =
   'https://www.carey.cl/en/entry-into-force-of-the-last-stage-of-law-no-20606'
 
-type Props = { result: ScanResult; photo?: string }
+type Props = { result: ScanResult; photo?: File }
 
 /** The background to the answer, folded away until someone wants it. */
 export default function Details({ result, photo }: Props) {
@@ -31,13 +32,7 @@ export default function Details({ result, photo }: Props) {
           answer={`${capitalise(count)}${hasSugar ? ', with the sugars marked.' : '.'}`}
         >
           <IngredientText result={result} />
-          {photo && (
-            <img
-              src={photo}
-              alt="The label you chose"
-              className="max-h-120 w-fit max-w-full"
-            />
-          )}
+          {photo && <Photo file={photo} />}
         </Fold>
         {result.rating && <HowWeRate isDrink={result.rating.is_drink} />}
       </ul>

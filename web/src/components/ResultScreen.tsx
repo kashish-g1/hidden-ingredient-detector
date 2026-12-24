@@ -16,7 +16,7 @@ const COLORS: Record<Verdict['tone'], string> = {
 
 type Props = {
   result: ScanResult
-  photo?: string
+  photo?: File
   onRestart: () => void
 }
 
