@@ -97,3 +97,23 @@ def test_items_in_double_brackets_are_kept(text):
     [filling] = parse_ingredients(text)
 
     assert [(c.position, c.name) for c in filling.children] == [(1, "milk"), (2, "sugar")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Salt (INS 320)\nCONTAINS ADDED FLAVOURS (VANILLA)",
+        "Salt (INS 320). Contains added flavours (vanilla)",
+    ],
+)
+def test_a_sentence_after_the_list_is_not_part_of_the_last_ingredient(text):
+    salt, flavours = parse_ingredients(text)
+
+    assert [child.name for child in salt.children] == ["INS 320"]
+    assert flavours.name.lower() == "contains added flavours"
+
+
+def test_contains_in_the_middle_of_a_name_stays_there():
+    [milk] = parse_ingredients("milk solids contains lactose")
+
+    assert milk.name == "milk solids contains lactose"

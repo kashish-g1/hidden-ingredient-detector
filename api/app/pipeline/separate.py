@@ -7,6 +7,10 @@ SEPARATORS = ",;"
 OPENING = "([{"
 CLOSING = ")]}"
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+# "Contains added flavours" often follows the list without a comma.
+STATEMENT = re.compile(
+    r"(?:^|(?<=[.)\]}]\s))contains\b", re.IGNORECASE | re.MULTILINE
+)
 FOOTNOTE_MARKS = "*†‡#^"
 MAX_NESTING = 10
 
@@ -43,14 +47,24 @@ def find_unclosed_brackets(text: str) -> set[int]:
     return set(open_positions)
 
 
+def is_inside_brackets(text: str, position: int) -> bool:
+    """Whether a bracket is opened before this position, and closed after it."""
+    still_open = find_unclosed_brackets(text[:position])
+    return not still_open <= find_unclosed_brackets(text)
+
+
 def split_ingredients(text: str) -> list[str]:
     """Split on commas and semicolons that are not inside brackets."""
     unclosed = find_unclosed_brackets(text)
+    statements = {match.start() for match in STATEMENT.finditer(text)}
     parts: list[str] = []
     current = ""
     depth = 0
 
     for index, char in enumerate(text):
+        if index in statements and depth == 0:
+            parts.append(current)
+            current = ""
         if char in SEPARATORS and depth == 0:
             parts.append(current)
             current = ""
