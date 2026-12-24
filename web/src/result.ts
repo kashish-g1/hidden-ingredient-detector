@@ -1,11 +1,16 @@
 import type { Concern, ScanResult, Share, SugarMatch } from './api/scans'
+import {
+  capitalise,
+  countOf,
+  formatShare,
+  joinWords,
+  softenCapitals,
+} from './words'
 
 const GRAMS_PER_CUBE = 4
 const MAX_CUBES = 25 // That is 100 g of sugar in every 100 g.
 const MAX_QUOTE = 40 // Longer names are several ingredients that ran together.
 const MAX_TITLE = 34 // Longer titles don't fit on one line of a phone.
-
-const NUMBERS = 'no one two three four five six seven eight nine ten'.split(' ')
 
 const HEADINGS: Record<Concern, string> = {
   high: 'High in sugar',
@@ -229,34 +234,4 @@ function addShares(matches: SugarMatch[]): Share | null {
     total.high += share.high
   }
   return total
-}
-
-export function formatShare({ low, high }: Share, decimals = 1): string {
-  const [least, most] = [low, high].map((value) =>
-    String(Number(value.toFixed(decimals))),
-  )
-  return least === most ? `${least}%` : `${least} to ${most}%`
-}
-
-/** Write "one sugar", "five sugars" or "12 sugars". */
-export function countOf(count: number, noun: string): string {
-  return `${NUMBERS[count] ?? count} ${noun}${count === 1 ? '' : 's'}`
-}
-
-export function joinWords(words: string[]): string {
-  if (words.length < 2) return words.join('')
-  return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
-}
-
-/** Turn "CANE SUGAR" into "Cane sugar", and leave other text as it is. */
-function softenCapitals(text: string): string {
-  const capitals = text.match(/\p{Lu}/gu)?.length ?? 0
-  const smallLetters = text.match(/\p{Ll}/gu)?.length ?? 0
-  const isAbbreviation = !/[aeiou]/i.test(text) // Such as HFCS.
-  if (capitals <= smallLetters || isAbbreviation) return capitalise(text)
-  return capitalise(text.toLowerCase())
-}
-
-export function capitalise(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }

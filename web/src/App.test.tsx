@@ -29,6 +29,7 @@ const result: ScanResult = {
     { name: 'Oats', percent: null, children: [] },
     { name: 'Honey', percent: null, children: [] },
   ],
+  text: 'A test list.',
   warnings: [],
 }
 
@@ -209,6 +210,31 @@ test('asks once more before it clears the list', async () => {
 
   expect(screen.queryByRole('heading', { name: 'Recents' })).toBeNull()
   expect(loadRecents()).toEqual([])
+})
+
+test('remembers the claims of the front too', async () => {
+  const claim = {
+    topic: 'maida',
+    quote: 'No maida',
+    is_left_out: true,
+    verdict: 'fits',
+    findings: [],
+  }
+  saveRecent(result)
+  fakeFetch.mockResolvedValue(Response.json({ claims: [claim] }))
+  render(<App />)
+
+  await userEvent.click(screen.getByRole('button', { name: /^Oats, Honey/ }))
+  await userEvent.upload(
+    screen.getByLabelText('Choose a photo of the front'),
+    photo,
+  )
+  await screen.findByRole('heading', { name: '“No maida”' })
+  history.back()
+  await userEvent.click(await screen.findByRole('button', { name: /^Oats, Honey/ }))
+
+  screen.getByRole('heading', { name: '“No maida”' })
+  expect(loadRecents()).toHaveLength(1)
 })
 
 test('hides the list while a photo is being read', async () => {

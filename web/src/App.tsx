@@ -1,21 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { Claim } from './api/claims'
 import { type ScanResult, scanPhoto } from './api/scans'
 import Recents from './components/Recents'
 import ResultScreen from './components/ResultScreen'
 import StartScreen from './components/StartScreen'
-import { shrinkPhoto } from './photo'
-import { clearRecents, loadRecents, saveRecent } from './recents'
+import {
+  type RecentScan,
+  clearRecents,
+  loadRecents,
+  saveRecent,
+} from './recents'
+import { usePhotoUpload } from './usePhotoUpload'
 
-type Scan =
-  | { status: 'idle' }
-  | { status: 'loading'; controller: AbortController }
-  | { status: 'failed'; message: string }
-  | { status: 'done'; result: ScanResult; photo?: File }
+type Opened = { scan: RecentScan; photo?: File }
 
 export default function App() {
-  const [scan, setScan] = useState<Scan>({ status: 'idle' })
+  const [opened, setOpened] = useState<Opened | null>(null)
   const [recents, setRecents] = useState(loadRecents)
+  const { isLoading, problem, upload, cancel } = usePhotoUpload(
+    scanPhoto,
+    handleResult,
+  )
   const startPosition = useRef(0) // How far the start screen was scrolled down.
+  const isOpen = opened !== null
 
   // The browser's Back button leaves the answer, not the whole app.
   // This runs after every render, so it always knows the latest scan.
@@ -24,40 +31,42 @@ export default function App() {
     return () => window.removeEventListener('popstate', goToStart)
   })
 
-  // Going back returns to the same place. Every other screen starts at its top.
+  // Going back returns to the same place. Every answer starts at its top.
   useLayoutEffect(() => {
-    const top = scan.status === 'idle' ? startPosition.current : 0
+    const top = isOpen ? 0 : startPosition.current
     window.scrollTo({ top, behavior: 'instant' })
-  }, [scan.status])
+  }, [isOpen, isLoading])
 
   function goToStart() {
-    if (scan.status === 'loading') scan.controller.abort()
-    setScan({ status: 'idle' })
+    cancel()
+    setOpened(null)
   }
 
-  function openResult(result: ScanResult, photo?: File) {
+  function open(scan: RecentScan, photo?: File) {
     history.pushState(null, '')
-    setScan({ status: 'done', result, photo })
+    setOpened({ scan, photo })
   }
 
-  async function handlePhoto(photo: File) {
-    const controller = new AbortController()
+  function handlePhoto(photo: File) {
     startPosition.current = 0
-    setScan({ status: 'loading', controller })
-    try {
-      const smallPhoto = await shrinkPhoto(photo)
-      const result = await scanPhoto(smallPhoto, controller.signal)
-      setRecents(saveRecent(result))
-      openResult(result, smallPhoto)
-    } catch (error) {
-      if (controller.signal.aborted) return // Cancelled, so nothing went wrong.
-      setScan({ status: 'failed', message: (error as Error).message })
-    }
+    upload(photo)
   }
 
-  function handleOpenRecent(result: ScanResult) {
+  function handleResult(result: ScanResult, photo: File) {
+    const newRecents = saveRecent(result)
+    setRecents(newRecents)
+    open(newRecents[0], photo)
+  }
+
+  function handleClaims({ scan, photo }: Opened, claims: Claim[]) {
+    const newRecents = saveRecent(scan.result, claims)
+    setRecents(newRecents)
+    setOpened({ scan: newRecents[0], photo })
+  }
+
+  function handleOpenRecent(scan: RecentScan) {
     startPosition.current = window.scrollY
-    openResult(result)
+    open(scan)
   }
 
   function handleRestart() {
@@ -65,11 +74,13 @@ export default function App() {
     history.back()
   }
 
-  if (scan.status === 'done') {
+  if (opened) {
     return (
       <ResultScreen
-        result={scan.result}
-        photo={scan.photo}
+        result={opened.scan.result}
+        claims={opened.scan.claims}
+        photo={opened.photo}
+        onClaims={(claims) => handleClaims(opened, claims)}
         onRestart={handleRestart}
       />
     )
@@ -77,8 +88,8 @@ export default function App() {
 
   return (
     <StartScreen
-      isReading={scan.status === 'loading'}
-      problem={scan.status === 'failed' ? scan.message : undefined}
+      isReading={isLoading}
+      problem={problem}
       recents={
         recents.length > 0 && (
           <Recents
@@ -89,7 +100,7 @@ export default function App() {
         )
       }
       onPick={handlePhoto}
-      onCancel={goToStart}
+      onCancel={cancel}
     />
   )
 }

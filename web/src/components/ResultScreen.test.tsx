@@ -44,11 +44,14 @@ const cereal: ScanResult = {
     { name: 'Sugar', percent: null, children: [] },
     { name: 'Honey', percent: null, children: [] },
   ],
+  text: 'A test list.',
   warnings: [],
 }
 
 function show(result: ScanResult) {
-  render(<ResultScreen result={result} onRestart={() => {}} />)
+  render(
+    <ResultScreen result={result} onClaims={() => {}} onRestart={() => {}} />,
+  )
 }
 
 function getRow(name: string) {
@@ -112,6 +115,15 @@ test('shows no rating for a photo that was hard to read', () => {
   screen.getByRole('heading', { name: 'At least two sugars' })
   screen.getByText('Some of it was hard to read.')
   expect(screen.queryByText('How we rate it')).toBeNull()
+})
+
+test('only compares the front with a list that was easy to read', () => {
+  show(cereal)
+  screen.getByRole('heading', { name: 'Is the front honest?' })
+  cleanup()
+
+  show({ ...cereal, rating: null, warnings: ['Some of it was hard to read.'] })
+  expect(screen.queryByText('Is the front honest?')).toBeNull()
 })
 
 test('has no list of sugars when there are none', () => {

@@ -87,3 +87,63 @@ def combine(own: SugarDictionary, imported: SugarDictionary) -> SugarDictionary:
                 entry.model_copy(update={"name": names[0], "synonyms": names[1:]})
             )
     return SugarDictionary(version=own.version, sugars=own.sugars + extra)
+
+
+class Rule(BaseModel):
+    """What the law says, in simple words, with a link to the law itself."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    source: str
+
+
+class ClaimTopic(BaseModel):
+    """Something that packets make claims about, such as honey or palm oil."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    names: list[str] = []
+    listed_as: list[str] = []
+    maybe: list[str] = []
+    doubt: str | None = None
+    unless: list[str] = []
+    kinds: list[str] = []
+    instead: str | None = None
+    is_any_sugar: bool = False
+    rule: Rule | None = None
+
+
+class ClaimDictionary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: str
+    shown_off_rule: Rule
+    hundred_percent_rule: Rule
+    left_out: list[ClaimTopic]
+    shown_off: list[ClaimTopic]
+
+    @model_validator(mode="after")
+    def check_topics(self) -> "ClaimDictionary":
+        """Reject names that mean two things, and topics that don't exist."""
+        topics = self.left_out + self.shown_off
+        names = [normalize_name(n) for t in topics for n in [t.name, *t.names]]
+        repeated = {name for name in names if names.count(name) > 1}
+        if repeated:
+            raise ValueError(f"These names are listed twice: {sorted(repeated)}")
+
+        known = {topic.name for topic in topics}
+        for topic in topics:
+            used = {*topic.kinds, *([topic.instead] if topic.instead else [])}
+            if used - known:
+                raise ValueError(f"'{topic.name}' uses unknown topics: {used - known}")
+            if topic.maybe and not topic.doubt:
+                raise ValueError(f"'{topic.name}' doesn't say why it can be in doubt")
+        return self
+
+
+def load_claims(path: Path) -> ClaimDictionary:
+    with path.open(encoding="utf-8") as file:
+        data = yaml.safe_load(file)
+    return ClaimDictionary.model_validate(data)

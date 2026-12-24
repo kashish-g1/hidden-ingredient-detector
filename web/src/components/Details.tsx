@@ -1,14 +1,10 @@
 import type { Rating, ScanResult } from '../api/scans'
-import {
-  capitalise,
-  countCubes,
-  countOf,
-  formatShare,
-  listSugars,
-} from '../result'
+import { countCubes, listSugars } from '../result'
+import { capitalise, countOf, formatShare } from '../words'
 import Fold from './Fold'
 import IngredientText from './IngredientText'
 import Photo from './Photo'
+import SourceLink from './SourceLink'
 
 const WHO_GUIDELINE = 'https://www.who.int/publications/i/item/9789241549028'
 const INDIAN_RULE =
@@ -92,18 +88,5 @@ function HowWeRate({ isDrink }: { isDrink: boolean }) {
         <SourceLink href={CHILEAN_RULE}>Chile's rule</SourceLink>
       </p>
     </Fold>
-  )
-}
-
-function SourceLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="flex min-h-11 w-fit items-center font-medium underline underline-offset-4"
-    >
-      {children}
-    </a>
   )
 }

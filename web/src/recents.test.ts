@@ -13,6 +13,7 @@ function makeResult(name: string): ScanResult {
     rating: null,
     matches: [],
     ingredients: [{ name, percent: null, children: [] }],
+    text: 'A test list.',
     warnings: [],
   }
 }
@@ -38,6 +39,13 @@ test('moves a label to the top when it is checked again', () => {
   saveRecent(makeResult('Oats'))
 
   expect(listNames()).toEqual(['Oats', 'Milk'])
+})
+
+test('keeps the claims with their label', () => {
+  saveRecent(makeResult('Oats'), [])
+  saveRecent(makeResult('Milk'))
+
+  expect(loadRecents().map(({ claims }) => claims)).toEqual([undefined, []])
 })
 
 test('forgets the oldest results after 20', () => {

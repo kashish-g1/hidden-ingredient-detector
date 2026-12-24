@@ -1,13 +1,11 @@
 import type { Concern, ScanResult } from '../api/scans'
 import {
   type SugarRow,
-  capitalise,
   countCubes,
-  countOf,
-  formatShare,
   listSugars,
   listWorthChecking,
 } from '../result'
+import { capitalise, countOf, formatShare } from '../words'
 import Plus from './Plus'
 
 const LEVELS: Record<Concern, string> = {

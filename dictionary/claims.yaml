@@ -1,0 +1,439 @@
+# What we can check when the front of a packet makes a claim.
+#
+# names:     how it can be written, on the front and in the ingredient list
+# listed_as: more names, used only in the ingredient list
+# maybe:     names in the list that can hide it, such as "vegetable oil"
+# doubt:     why we can't be sure about those names
+# unless:    words that look like it but aren't, such as "cocoa butter"
+# kinds:     other foods in this file that count as this one
+# instead:   what is often used in its place
+# rule:      what Indian law says about the claim, and where to read it
+
+version: "2026-12-24"
+
+shown_off_rule:
+  text: >-
+    When a packet shows off an ingredient, Indian rules usually ask it to print
+    how much of it is inside.
+  source: https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf
+
+# This one goes before the others: "100% atta" can still be a mix.
+hundred_percent_rule:
+  text: >-
+    In May 2025 India's food regulator asked companies to stop printing “100%”,
+    because it can give a false impression.
+  source: https://fssai.gov.in/upload/uploadfiles/files/100PercentClaim_PressRelease_English.pdf
+
+# Claims that something is NOT inside: "No maida", "Palm oil free".
+left_out:
+  - name: added sugar
+    names: [added sugars, sugar added, sugars added, adding sugar]
+    is_any_sugar: true
+    rule:
+      text: >-
+        India allows this claim only if no sugar of any type was added, and no
+        ingredient contains sugar or stands in for it.
+      source: &claims_law https://mail.fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_14_12_2022.pdf
+
+  - name: sugar
+    names: [sugars]
+    is_any_sugar: true
+    rule:
+      text: India allows “sugar free” for at most 0.5 g of sugar in 100 g.
+      source: *claims_law
+
+  - name: refined sugar
+    names: [refined sugars, white sugar, processed sugar]
+    listed_as:
+      - sugar
+      - sucrose
+      - cane sugar
+      - refined cane sugar
+      - granulated sugar
+      - powdered sugar
+      - sugar powder
+      - icing sugar
+      - caster sugar
+      - castor sugar
+    unless: [brown sugar, coconut sugar, palm sugar, date sugar, raw sugar]
+    instead: sugar
+
+  - name: artificial sweeteners
+    names: [artificial sweetener, sweeteners]
+    rule: &additive_rule
+      text: >-
+        India allows a claim like this only if the additive is in none of the
+        ingredients, and nothing with the same effect is used instead.
+      source: *claims_law
+    listed_as:
+      - sweetener
+      - sucralose
+      - aspartame
+      - acesulfame potassium
+      - acesulfame k
+      - saccharin
+      - sodium saccharin
+      - neotame
+      - advantame
+      - ins 950
+      - ins 951
+      - ins 954
+      - ins 955
+      - ins 961
+      - ins 969
+
+  - name: maida
+    names:
+      - refined wheat flour
+      - refined flour
+      - white flour
+      - all purpose flour
+      - plain flour
+    maybe: [wheat flour, flour]
+    doubt: That can be maida or atta.
+    unless:
+      - whole wheat flour
+      - wholewheat flour
+      - wholemeal flour
+      - wheat flour atta
+      - corn flour
+      - rice flour
+      - oat flour
+      - gram flour
+      - soy flour
+      - soya flour
+      - barley flour
+      - ragi flour
+      - jowar flour
+      - bajra flour
+      - millet flour
+      - potato flour
+      - tapioca flour
+      - almond flour
+      - malt flour
+
+  - name: palm oil
+    rule:
+      text: >-
+        When a label lists edible vegetable oil, Indian rules ask it to name the
+        oil, such as palm or sunflower oil.
+      source: https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf
+    listed_as:
+      - palmolein
+      - palm olein
+      - palmolein oil
+      - refined palm oil
+      - palm kernel oil
+      - palm kernel
+      - palm fat
+      - palm stearin
+      - palm
+    maybe:
+      - vegetable oil
+      - vegetable oils
+      - vegetable fat
+      - vegetable fats
+      - shortening
+      - margarine
+    doubt: That can be palm oil, or any other.
+    unless: [palm sugar, palm jaggery, palm candy]
+
+  - name: preservatives
+    names: [preservative]
+    rule: *additive_rule
+    listed_as:
+      - sodium benzoate
+      - potassium sorbate
+      - calcium propionate
+      - sodium metabisulphite
+      - potassium metabisulphite
+      - sulphur dioxide
+      - sulphites
+      - ins 200
+      - ins 202
+      - ins 203
+      - ins 210
+      - ins 211
+      - ins 212
+      - ins 220
+      - ins 221
+      - ins 223
+      - ins 224
+      - ins 234
+      - ins 235
+      - ins 250
+      - ins 251
+      - ins 280
+      - ins 281
+      - ins 282
+
+  - name: artificial colours
+    rule: *additive_rule
+    names:
+      - artificial colour
+      - artificial colors
+      - artificial color
+      - synthetic colours
+      - synthetic colour
+      - synthetic food colours
+      - synthetic food colour
+      - synthetic food color
+    listed_as:
+      - tartrazine
+      - sunset yellow
+      - carmoisine
+      - ponceau 4r
+      - erythrosine
+      - allura red
+      - brilliant blue
+      - indigo carmine
+      - fast green
+      - ins 102
+      - ins 110
+      - ins 122
+      - ins 124
+      - ins 127
+      - ins 129
+      - ins 132
+      - ins 133
+      - ins 143
+
+  - name: artificial flavours
+    rule: *additive_rule
+    names:
+      - artificial flavour
+      - artificial flavors
+      - artificial flavor
+      - artificial flavouring
+      - artificial flavouring substances
+      - synthetic flavours
+    listed_as: [artificial]
+    maybe: [nature identical, flavour, flavours, flavor, flavors, flavouring, flavourings]
+    doubt: That can be natural or artificial.
+    unless:
+      - artificial sweetener
+      - artificial sweeteners
+      - artificial colour
+      - artificial colours
+      - natural flavour
+      - natural flavours
+      - natural flavor
+      - natural flavors
+      - natural flavouring
+      - natural flavouring substances
+      - flavour enhancer
+      - flavour enhancers
+
+  - name: MSG
+    names: [monosodium glutamate, ajinomoto]
+    rule: *additive_rule
+    listed_as: [ins 621, "621"]
+    maybe:
+      - yeast extract
+      - hydrolysed vegetable protein
+      - hydrolyzed vegetable protein
+    doubt: That is rich in glutamate too, just like MSG.
+
+# Foods that packets like to show off: "Made with real honey".
+shown_off:
+  - name: honey
+    names: [shahad]
+    unless: [honeydew]
+    instead: sugar
+
+  - name: jaggery
+    names: [gur, gud, jaggery powder]
+    instead: sugar
+
+  - name: dates
+    names: [khajur]
+    listed_as: [date, date paste, date syrup, date powder]
+    instead: sugar
+
+  - name: whole wheat
+    names: [atta, whole grain wheat, wholewheat, whole wheat flour, wholemeal]
+    instead: maida
+
+  - name: oats
+    names: [oat]
+    instead: maida
+
+  - name: ragi
+    names: [finger millet, nachni]
+    instead: maida
+
+  - name: jowar
+    names: [sorghum]
+    instead: maida
+
+  - name: bajra
+    names: [pearl millet]
+    instead: maida
+
+  - name: quinoa
+    instead: maida
+
+  - name: barley
+    listed_as: [jau]
+    unless: [barley malt, barley malt extract]
+    instead: maida
+
+  - name: millets
+    names: [millet, foxtail millet, little millet, kodo millet, barnyard millet, proso millet]
+    kinds: [ragi, jowar, bajra]
+    instead: maida
+
+  - name: multigrain
+    names: [multi grain, multigrains]
+    listed_as: [corn flour, maize flour, rice flour, soya flour, soy flour, rye, rye flour]
+    kinds: [oats, ragi, jowar, bajra, quinoa, barley, millets]
+    instead: maida
+
+  - name: almonds
+    names: [almond, badam]
+    unless: [almond flavour, almond flavor]
+    instead: sugar
+
+  - name: cashews
+    names: [cashew, cashew nuts, kaju]
+    instead: sugar
+
+  - name: pistachios
+    names: [pistachio, pista]
+    instead: sugar
+
+  - name: walnuts
+    names: [walnut, akhrot]
+    instead: sugar
+
+  - name: hazelnuts
+    names: [hazelnut]
+    instead: sugar
+
+  - name: peanuts
+    names: [peanut, groundnut, groundnuts]
+    unless: [groundnut oil, peanut oil]
+    instead: sugar
+
+  - name: raisins
+    names: [raisin, kishmish]
+    instead: sugar
+
+  - name: nuts
+    names: [nut, dry fruits]
+    kinds: [almonds, cashews, pistachios, walnuts, hazelnuts, peanuts, raisins]
+    unless: [nut oil]
+    instead: sugar
+
+  - name: coconut
+    names: [nariyal]
+    unless: [coconut oil, coconut sugar]
+    instead: sugar
+
+  - name: mango
+    names: [mangoes, aam, alphonso]
+    instead: sugar
+
+  - name: orange
+    names: [oranges]
+    instead: sugar
+
+  - name: lemon
+    names: [nimbu, lime]
+    instead: sugar
+
+  - name: apple
+    names: [apples]
+    instead: sugar
+
+  - name: strawberry
+    names: [strawberries]
+    instead: sugar
+
+  - name: blueberry
+    names: [blueberries]
+    instead: sugar
+
+  - name: cranberry
+    names: [cranberries]
+    instead: sugar
+
+  - name: raspberry
+    names: [raspberries]
+    instead: sugar
+
+  - name: pineapple
+    names: [pineapples]
+    instead: sugar
+
+  - name: guava
+    names: [guavas]
+    instead: sugar
+
+  - name: litchi
+    names: [lychee, litchis]
+    instead: sugar
+
+  - name: pomegranate
+    names: [anar]
+    instead: sugar
+
+  - name: grapes
+    names: [grape]
+    instead: sugar
+
+  - name: banana
+    names: [bananas]
+    instead: sugar
+
+  - name: fruit
+    names: [fruits, real fruit]
+    kinds:
+      - mango
+      - orange
+      - lemon
+      - apple
+      - strawberry
+      - blueberry
+      - cranberry
+      - raspberry
+      - pineapple
+      - guava
+      - litchi
+      - pomegranate
+      - grapes
+      - banana
+    instead: sugar
+
+  - name: butter
+    names: [makhan]
+    listed_as: [milk fat, butter oil]
+    unless: [cocoa butter, peanut butter, almond butter, shea butter, nut butter]
+    instead: palm oil
+
+  - name: ghee
+    names: [desi ghee]
+    instead: palm oil
+
+  - name: cheese
+    names: [cheddar, cheese powder]
+    instead: palm oil
+
+  - name: milk
+    names: [doodh]
+    listed_as: [milk solids, milk powder, skimmed milk powder, whole milk powder]
+    unless: [coconut milk, soy milk, soya milk, almond milk, oat milk, milk chocolate]
+    instead: sugar
+
+  - name: chocolate
+    names: [choco, cocoa]
+    listed_as: [cocoa solids, cocoa powder, cocoa mass, cocoa butter, dark chocolate]
+    instead: sugar
+
+  - name: saffron
+    names: [kesar]
+    instead: sugar
+
+  - name: cardamom
+    names: [elaichi]
+    instead: sugar

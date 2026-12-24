@@ -1,10 +1,15 @@
+import type { Claim } from './api/claims'
 import type { ScanResult } from './api/scans'
 
-// Add one when ScanResult changes. Results in the old form are then left out.
-const KEY = 'recents-1'
+// Add one when RecentScan changes. Results in the old form are then left out.
+const KEY = 'recents-2'
 const MAX_RECENTS = 20
 
-export type RecentScan = { date: string; result: ScanResult }
+export type RecentScan = {
+  date: string
+  result: ScanResult
+  claims?: Claim[] // Only if the front of the packet was checked too.
+}
 
 /** Read the saved results from this browser, newest first. */
 export function loadRecents(): RecentScan[] {
@@ -17,12 +22,12 @@ export function loadRecents(): RecentScan[] {
 }
 
 /** Put a result at the top of the list, and give back the new list. */
-export function saveRecent(result: ScanResult): RecentScan[] {
+export function saveRecent(result: ScanResult, claims?: Claim[]): RecentScan[] {
   const label = JSON.stringify(result.ingredients)
   const others = loadRecents().filter(
     (recent) => JSON.stringify(recent.result.ingredients) !== label,
   )
-  const newest = { date: new Date().toISOString(), result }
+  const newest = { date: new Date().toISOString(), result, claims }
   const recents = [newest, ...others].slice(0, MAX_RECENTS)
   save(recents)
   return recents

@@ -13,8 +13,8 @@ export default function Waiting() {
 
   return (
     <div role="status" className="flex flex-col gap-6 text-lg">
-      <div className="h-0.5 overflow-hidden bg-ink/20">
-        <div className="h-full w-1/3 animate-sweep bg-ink motion-reduce:animate-none" />
+      <div className="h-0.5 overflow-hidden bg-current/20">
+        <div className="h-full w-1/3 animate-sweep bg-current motion-reduce:animate-none" />
       </div>
       <p>{isSlow ? 'Still reading. Thanks for waiting.' : 'A few seconds.'}</p>
     </div>
