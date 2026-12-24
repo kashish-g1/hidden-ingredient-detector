@@ -108,6 +108,54 @@ def test_a_reflection_can_hide_words_of_the_first_row():
     assert not first.is_clear
 
 
+def test_a_stretched_line_stays_together():
+    # The gaps of two such lines can be above each other, like those of two columns.
+    lines = [
+        make_line("Mustard Seed, Mint, Black", 0, 0),
+        make_line("Cardamom,", 0, 50, 120),
+        make_line("Acidity", 156, 50, 76),
+        make_line("Regulator", 280, 50, 120),
+        make_line("(INS 330),", 0, 100, 140),
+        make_line("Flavour", 166, 100, 80),
+        make_line("Enhancer", 280, 100, 120),
+        make_line("(INS 635), Wheat Bran", 0, 150),
+    ]
+
+    [[_, stretched, _, _]] = arrange(lines, LIST_GAP)
+
+    assert stretched.text == "Cardamom, Acidity Regulator"
+    assert stretched.is_clear
+
+
+def test_a_gap_that_is_wider_than_the_others_can_hide_a_word():
+    lines = [
+        make_line("Wheat flour, palm oil,", 0, 0),
+        make_line("sugar,", 0, 50, 100),
+        make_line("salt,", 110, 50, 80),
+        make_line("milk", 340, 50, 60),
+        make_line("solids, cocoa solids", 0, 100),
+    ]
+
+    [[_, row, _]] = arrange(lines, LIST_GAP)
+
+    assert row.text == "sugar, salt, milk"
+    assert not row.is_clear
+
+
+def test_two_columns_between_long_lines_stay_apart():
+    columns = [
+        make_line(text, left, 50 * number, 150)
+        for number, texts in enumerate(
+            [("Milk", "Batch"), ("Wheat", "Date"), ("Oats", "Price"), ("Rye", "Code")],
+            start=1,
+        )
+        for text, left in zip(texts, (0, 250), strict=True)
+    ]
+    lines = [make_line("A long line", 0, 0), *columns, make_line("Another one", 0, 250)]
+
+    assert "Milk Batch" not in "\n".join(read(lines))
+
+
 def test_a_column_beside_the_heading_stays_apart():
     # The row below runs across the gap, but the ones above stop there too.
     lines = [

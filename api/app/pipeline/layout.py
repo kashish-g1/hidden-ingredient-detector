@@ -19,6 +19,7 @@ MIN_CONFIDENCE = 0.5  # Below this, the text is mostly nonsense.
 # All distances are compared with the height of the smaller text.
 MAX_GAP_IN_ROW = 1
 MAX_HOLE_IN_ROW = 5
+MAX_STRETCHED_ROWS = 3  # Right under each other. More are two columns.
 MAX_RATIO_IN_ROW = 2
 BADGE_GAP = 0.7  # Between two rows. Two badges can be close to each other.
 LIST_GAP = 2  # Then a list goes on after a row that we couldn't find.
@@ -33,6 +34,13 @@ def measure_gap(piece: OcrLine, other: OcrLine) -> float:
     return (other.path[0][0] - piece.path[-1][0]) / min(piece.height, other.height)
 
 
+def hides_text(gaps: list[float]) -> bool:
+    """Whether something can be missing in one of the gaps in a row."""
+    widest = max(gaps, default=0)
+    is_stretched = len(gaps) > 1 and widest <= 2 * min(gaps)  # All about the same.
+    return widest > MAX_GAP_IN_ROW and not is_stretched
+
+
 class Row:
     """Pieces of text that continue each other, from left to right."""
 
@@ -41,7 +49,7 @@ class Row:
             piece.text for piece in pieces if piece.confidence >= MIN_CONFIDENCE
         )
         gaps = [measure_gap(*pair) for pair in pairwise(pieces)]
-        self.is_clear = max(gaps, default=0) <= MAX_GAP_IN_ROW and all(
+        self.is_clear = not hides_text(gaps) and all(
             piece.confidence >= CLEAR_CONFIDENCE for piece in pieces
         )
         points = sorted(point for piece in pieces for point in piece.path)
@@ -111,21 +119,40 @@ def measure_gap_after(
 
 
 def is_hole(pieces: list[OcrLine], piece: OcrLine, other: OcrLine) -> bool:
-    """Whether a word is missing in a gap, such as behind a reflection.
+    """Whether a gap is in the middle of a text, and not between two columns.
 
-    Then the text above and below goes on, or there isn't any. Between two
-    columns it doesn't: there, the lines above and below stop at the gap too.
+    Then a word is missing, such as behind a reflection, or the row is stretched to
+    make it as wide as the others. The text above and below runs across the gap, or
+    there isn't any. Between two columns, those rows stop at the gap too.
     """
-    (end_x, end_y), (start_x, start_y) = piece.path[-1], other.path[0]
-    before = (end_x - piece.height / 2, end_y)
-    after = (start_x + other.height / 2, start_y)
-    above = find_neighbour(pieces, before, side=-1)
-    below = find_neighbour(pieces, before, side=1)
-    return (
-        above is find_neighbour(pieces, after, side=-1)
-        and below is find_neighbour(pieces, after, side=1)
-        and (above or below) is not None
-    )
+    above, rows_above = look_across(pieces, piece, other, side=-1)
+    below, rows_below = look_across(pieces, piece, other, side=1)
+    most = MAX_STRETCHED_ROWS - 1 if above and below else 0
+    return (above or below) and rows_above + rows_below <= most
+
+
+def look_across(
+    pieces: list[OcrLine], piece: OcrLine, other: OcrLine, side: int
+) -> tuple[bool, int]:
+    """Look above a gap (side -1), or below it (side 1).
+
+    Return whether a row runs across the gap, and how many rows before that one have
+    a gap there too.
+    """
+    for number in range(MAX_STRETCHED_ROWS):
+        (end_x, end_y), (start_x, start_y) = piece.path[-1], other.path[0]
+        before = (end_x - piece.height / 2, end_y)
+        after = (start_x + other.height / 2, start_y)
+        left = find_neighbour(pieces, before, side)
+        right = find_neighbour(pieces, after, side)
+        if right is None:  # The end of the text, or a short row.
+            return False, number
+        if left is right:
+            return True, number
+        if left is None:
+            break
+        piece, other = left, right
+    return False, MAX_STRETCHED_ROWS
 
 
 def find_neighbour(lines: list[OcrLine], place: Point, side: int) -> OcrLine | None:
