@@ -20,7 +20,6 @@ export default function ShareButton({ message }: { message: string }) {
       type="button"
       onClick={handleClick}
       onBlur={() => setLabel('Share')}
-      className="min-h-11 cursor-pointer hover:opacity-80"
     >
       <span aria-live="polite">{label}</span>
     </button>

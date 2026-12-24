@@ -7,6 +7,7 @@ import { writeMessage } from '../share'
 import ClaimCheck from './ClaimCheck'
 import CubePicture from './CubePicture'
 import Details from './Details'
+import Header from './Header'
 import ShareButton from './ShareButton'
 import SugarList from './SugarList'
 
@@ -47,19 +48,16 @@ export default function ResultScreen({
       <div
         className={`relative flex min-h-[92dvh] flex-col overflow-hidden landscape:min-h-[min(88dvh,60rem)] ${COLORS[tone]}`}
       >
-        <header className="relative z-10 flex min-h-11 items-center justify-between px-6 pt-2.5 font-medium sm:text-lg landscape:px-12 landscape:pt-5">
-          <p>Hidden Ingredient Detector</p>
-          <div className="flex gap-8">
-            <ShareButton message={writeMessage(result, claims)} />
-            <button
-              type="button"
-              onClick={onRestart}
-              className="hidden min-h-11 cursor-pointer hover:opacity-80 landscape:block"
-            >
-              New label
-            </button>
-          </div>
-        </header>
+        <Header>
+          <ShareButton message={writeMessage(result, claims)} />
+          <button
+            type="button"
+            onClick={onRestart}
+            className="hidden landscape:block"
+          >
+            New label
+          </button>
+        </Header>
         {cubes > 0 && <CubePicture count={cubes} />}
         <div className="relative mt-auto px-6 pb-7 landscape:w-[58%] landscape:pr-0 landscape:pb-[7vh] landscape:pl-12">
           <h1
