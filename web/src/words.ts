@@ -55,6 +55,11 @@ export function quoteName(name: string): string {
   return toSmallLetters(name).replaceAll('INS ', 'INS\u00A0')
 }
 
+/** A line should never end between a number and its unit. */
+export function bindUnits(text: string): string {
+  return text.replace(/(\d) (g|ml)\b/g, '$1\u00A0$2')
+}
+
 export function cutShort(text: string, maxLength: number): string {
   return text.length > maxLength ? `${text.slice(0, maxLength).trim()}…` : text
 }

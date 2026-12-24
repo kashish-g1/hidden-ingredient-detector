@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 import type { Claim } from '../api/claims'
-import type { ScanResult } from '../api/scans'
+import type { Nutrition, ScanResult } from '../api/scans'
 import cube from '../assets/sugar-cube.webp'
 import { isExampleLabel } from '../example'
 import { type Verdict, describeResult } from '../result'
 import { writeMessage } from '../share'
+import { bindUnits } from '../words'
 import ClaimCheck from './ClaimCheck'
 import CubePicture from './CubePicture'
 import Details from './Details'
+import ExactAmount from './ExactAmount'
 import Header from './Header'
 import ShareButton from './ShareButton'
 import SugarList from './SugarList'
@@ -24,6 +26,7 @@ type Props = {
   result: ScanResult
   claims?: Claim[]
   photo?: File
+  onNutrition: (nutrition: Nutrition) => void
   onClaims: (claims: Claim[]) => void
   onRestart: () => void
 }
@@ -33,16 +36,17 @@ export default function ResultScreen({
   result,
   claims,
   photo,
+  onNutrition,
   onClaims,
   onRestart,
 }: Props) {
   const { tone, heading, detail, cubes } = describeResult(result)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  // The whole page has changed, so screen readers should start at the answer.
+  // The answer is new, so screen readers should start there.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
-  }, [])
+  }, [result])
 
   return (
     <main className="text-ink">
@@ -69,12 +73,13 @@ export default function ResultScreen({
             {heading}
           </h1>
           <p className="mt-4 max-w-md text-[1.1875rem] leading-snug text-balance landscape:max-w-[min(28rem,42vw)] landscape:text-xl">
-            {detail}
+            {bindUnits(detail)}
           </p>
         </div>
       </div>
 
       <SugarList result={result} />
+      {!result.nutrition && <ExactAmount onNutrition={onNutrition} />}
       {result.warnings.length === 0 && (
         <ClaimCheck
           ingredients={result.text}

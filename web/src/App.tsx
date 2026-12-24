@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Claim } from './api/claims'
-import { type ScanResult, scanPhoto } from './api/scans'
+import { type Nutrition, type ScanResult, scanPhoto } from './api/scans'
 import Recents from './components/Recents'
 import ResultScreen from './components/ResultScreen'
 import StartScreen from './components/StartScreen'
@@ -59,10 +59,17 @@ export default function App() {
     open(newRecents[0], photo)
   }
 
-  function handleClaims({ scan, photo }: Opened, claims: Claim[]) {
-    const newRecents = saveRecent(scan.result, claims)
+  /** Save what another photo of the same packet has told us. */
+  function update({ photo }: Opened, result: ScanResult, claims?: Claim[]) {
+    const newRecents = saveRecent(result, claims)
     setRecents(newRecents)
     setOpened({ scan: newRecents[0], photo })
+  }
+
+  function handleNutrition(current: Opened, nutrition: Nutrition) {
+    const { result, claims } = current.scan
+    update(current, { ...result, nutrition }, claims)
+    window.scrollTo({ top: 0 }) // The new answer is at the top.
   }
 
   function handleOpenRecent(scan: RecentScan) {
@@ -81,7 +88,8 @@ export default function App() {
         result={opened.scan.result}
         claims={opened.scan.claims}
         photo={opened.photo}
-        onClaims={(claims) => handleClaims(opened, claims)}
+        onNutrition={(nutrition) => handleNutrition(opened, nutrition)}
+        onClaims={(claims) => update(opened, opened.scan.result, claims)}
         onRestart={handleRestart}
       />
     )

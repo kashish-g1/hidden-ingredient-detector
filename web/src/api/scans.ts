@@ -33,6 +33,14 @@ export type Rating = {
   is_drink: boolean
 }
 
+/** What the nutrition table says about sugar, in grams. */
+export type Nutrition = {
+  total_sugars: number
+  added_sugars: number | null
+  unit: 'g' | 'ml' // The numbers are for 100 of these.
+  concern: Concern
+}
+
 export type Allergen = {
   name: string
   found_in: string[] // Ingredients. Empty if only the packet's warning names it.
@@ -45,6 +53,7 @@ export type ScanResult = {
   rating: Rating | null
   matches: SugarMatch[]
   ingredients: Ingredient[]
+  nutrition?: Nutrition | null // Results from before we read tables have none.
   allergens: Allergens
   text: string // The ingredient list as we read it.
   warnings: string[]

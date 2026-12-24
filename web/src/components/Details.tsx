@@ -1,6 +1,6 @@
-import type { Rating, ScanResult } from '../api/scans'
-import { countCubes, listSugars } from '../result'
-import { capitalise, countOf, formatShare } from '../words'
+import type { ScanResult } from '../api/scans'
+import { formatGrams, isDrink, listSugars } from '../result'
+import { bindUnits, capitalise, countOf } from '../words'
 import AllergenFold from './AllergenFold'
 import Fold from './Fold'
 import IngredientText from './IngredientText'
@@ -24,7 +24,7 @@ export default function Details({ result, photo }: Props) {
     <section className="mx-auto max-w-[80rem] px-6 py-9 pb-14 md:px-12 md:py-18">
       <ul className="border-b border-ink/15">
         <AllergenFold result={result} />
-        {hasSugar && <WhyItMatters rating={result.rating} />}
+        {hasSugar && <WhyItMatters result={result} />}
         <Fold
           title="Everything in it"
           answer={`${capitalise(count)}${hasSugar ? ', with the sugars marked.' : '.'}`}
@@ -32,16 +32,16 @@ export default function Details({ result, photo }: Props) {
           <IngredientText result={result} />
           {photo && <Photo file={photo} />}
         </Fold>
-        {result.rating && <HowWeRate isDrink={result.rating.is_drink} />}
+        {(result.nutrition || result.rating) && <HowWeRate result={result} />}
         <PhotosAndSources />
       </ul>
     </section>
   )
 }
 
-function WhyItMatters({ rating }: { rating: Rating | null }) {
-  const share = rating?.share
-  const unit = rating?.is_drink ? 'ml' : 'g'
+function WhyItMatters({ result }: { result: ScanResult }) {
+  const grams = formatGrams(result)
+  const unit = isDrink(result) ? 'ml' : 'g'
 
   return (
     <Fold
@@ -53,10 +53,9 @@ function WhyItMatters({ rating }: { rating: Rating | null }) {
         fruit juice. Under 25&nbsp;g is better still. Eating more is linked to
         weight gain and tooth decay.
       </p>
-      {share && countCubes(share) && (
+      {grams && (
         <p>
-          Every 100&nbsp;{unit} of this has{' '}
-          {formatShare(share, 0).replace('%', '\u00A0g')} of sugar.
+          {bindUnits(`Every 100 ${unit} of this has ${grams} of sugar.`)}
         </p>
       )}
       <SourceLink href={WHO_GUIDELINE}>Read the WHO guideline</SourceLink>
@@ -65,8 +64,8 @@ function WhyItMatters({ rating }: { rating: Rating | null }) {
 }
 
 /** The same limits as in api/app/pipeline/rate.py. */
-function HowWeRate({ isDrink }: { isDrink: boolean }) {
-  const [low, medium, per] = isDrink
+function HowWeRate({ result }: { result: ScanResult }) {
+  const [low, medium, per] = isDrink(result)
     ? ['2.5', '5', '100 ml']
     : ['5', '10', '100 g']
 
@@ -80,11 +79,19 @@ function HowWeRate({ isDrink }: { isDrink: boolean }) {
         Chile puts a warning on the packet. Low is up to {low}&nbsp;g, which
         India allows to be called “low sugar”. Medium is in between.
       </p>
-      <p>
-        Many packets don't print enough to work that out. Then we go by the
-        order of the list, which runs from most to least. High means that all
-        the sugars together would be among the first three ingredients.
-      </p>
+      {result.nutrition ? (
+        <p>
+          The amount is from the nutrition table. We only trust a table if its
+          numbers fit together, because the energy comes from the protein, the
+          carbohydrate and the fat.
+        </p>
+      ) : (
+        <p>
+          Many packets don't print enough to work that out. Then we go by the
+          order of the list, which runs from most to least. High means that all
+          the sugars together would be among the first three ingredients.
+        </p>
+      )}
       <p>We read your photo, so always check it against the packet.</p>
       <p className="flex flex-wrap gap-x-6">
         <SourceLink href={INDIAN_RULE}>India's rule</SourceLink>

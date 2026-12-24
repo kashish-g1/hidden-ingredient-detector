@@ -63,18 +63,7 @@ export default function ClaimCheck({
                 )}
               </>
             )}
-            {isLoading && (
-              <>
-                <Waiting />
-                <button
-                  type="button"
-                  onClick={cancel}
-                  className="min-h-11 w-fit cursor-pointer text-lg font-medium hover:opacity-80"
-                >
-                  Cancel
-                </button>
-              </>
-            )}
+            {isLoading && <Waiting onCancel={cancel} />}
           </div>
         </div>
         {others.length > 0 && (

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type {
   Ingredient,
+  Nutrition,
   Rating,
   ScanResult,
   Share,
@@ -119,6 +120,106 @@ describe('describeResult', () => {
       tone: 'unclear',
       detail: 'Worth checking: dates.',
     })
+  })
+})
+
+describe('describeResult with a nutrition table', () => {
+  const noSugars = { sugars: [], possible_sugars: [], worth_checking: [] }
+
+  function makeNutrition(changes: Partial<Nutrition> = {}): Nutrition {
+    return {
+      total_sugars: 28.4,
+      added_sugars: 27.6,
+      unit: 'g',
+      concern: 'high',
+      ...changes,
+    }
+  }
+
+  test('says exactly how much sugar there is', () => {
+    const result = makeResult({ nutrition: makeNutrition() })
+
+    expect(describeResult(result)).toEqual({
+      tone: 'high',
+      heading: 'High in sugar',
+      detail:
+        "28.4 g in every 100 g, and 27.6 g of that was added. That's about seven sugar cubes.",
+      cubes: 7,
+    })
+  })
+
+  test('tells natural sugar from added sugar', () => {
+    const juice = makeNutrition({ total_sugars: 11.5, added_sugars: 0, unit: 'ml' })
+    const result = makeResult({ summary: noSugars, nutrition: juice, matches: [] })
+
+    expect(describeResult(result)).toEqual({
+      tone: 'high',
+      heading: 'No added sugar',
+      detail:
+        "It still has 11.5 g of sugar in every 100 ml, from ingredients like milk and fruit. That's about three sugar cubes.",
+      cubes: 3,
+    })
+  })
+
+  test('names the ingredients that can bring sugar along', () => {
+    const summary = { ...noSugars, worth_checking: ['dates'] }
+    const nutrition = makeNutrition({ added_sugars: null })
+    const result = makeResult({ summary, nutrition, matches: [] })
+
+    expect(describeResult(result).detail).toContain('from ingredients like dates.')
+  })
+
+  test('says so if the list has no name for the added sugar', () => {
+    const result = makeResult({
+      summary: noSugars,
+      nutrition: makeNutrition(),
+      matches: [],
+    })
+
+    const { heading, detail } = describeResult(result)
+    expect(heading).toBe('High in sugar')
+    expect(detail).toContain("We don't know which ingredient it is.")
+  })
+
+  test('is green when the table has no sugar either', () => {
+    const nutrition = makeNutrition({ total_sugars: 0.3, concern: 'low' })
+    const result = makeResult({ summary: noSugars, nutrition, matches: [] })
+
+    expect(describeResult(result)).toEqual({
+      tone: 'none',
+      heading: 'No sugar found',
+      detail: 'The nutrition table says 0.3 g in every 100 g.',
+      cubes: 0,
+    })
+  })
+
+  test('still knows the amount if the list was hard to read', () => {
+    const nutrition = makeNutrition({ total_sugars: 2, concern: 'low' })
+    const warnings = ['Hard to read.']
+    const result = makeResult({
+      summary: noSugars,
+      rating: null,
+      nutrition: { ...nutrition, added_sugars: null },
+      warnings,
+    })
+
+    expect(describeResult(result)).toEqual({
+      tone: 'low',
+      heading: 'Low in sugar',
+      detail: "2 g in every 100 g. That's less than one sugar cube. Hard to read.",
+      cubes: 1,
+    })
+  })
+
+  test('is short in the list of recents', () => {
+    const some = makeResult({ nutrition: makeNutrition() })
+    const none = makeResult({
+      summary: noSugars,
+      nutrition: makeNutrition({ total_sugars: 0 }),
+    })
+
+    expect(describeShortly(some)).toEqual({ cubes: 7, text: '7 cubes' })
+    expect(describeShortly(none)).toEqual({ cubes: 0, text: 'No sugar found' })
   })
 })
 

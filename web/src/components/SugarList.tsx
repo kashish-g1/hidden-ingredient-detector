@@ -27,7 +27,8 @@ export default function SugarList({ result }: { result: ScanResult }) {
 
   const share = result.rating?.share
   const cubes = countCubes(share)
-  const color = COLORS[result.rating?.concern ?? 'high']
+  const { nutrition, rating } = result
+  const color = COLORS[nutrition?.concern ?? rating?.concern ?? 'high']
   const widest = Math.max(...sugars.map((row) => row.share?.high ?? 0))
 
   return (
@@ -54,9 +55,11 @@ export default function SugarList({ result }: { result: ScanResult }) {
                   <span>Together</span>
                   <span>{formatShare(share, 0)}</span>
                 </p>
-                <p className="mt-1 text-lg text-ink/70">
-                  {cubes.text}, at 4&nbsp;g each.
-                </p>
+                {!nutrition && (
+                  <p className="mt-1 text-lg text-ink/70">
+                    {cubes.text}, at 4&nbsp;g each.
+                  </p>
+                )}
               </div>
             )}
           </div>

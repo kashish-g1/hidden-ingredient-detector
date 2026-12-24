@@ -1,4 +1,10 @@
-import type { Concern, ScanResult, Share, SugarMatch } from './api/scans'
+import type {
+  Concern,
+  Nutrition,
+  ScanResult,
+  Share,
+  SugarMatch,
+} from './api/scans'
 import {
   capitalise,
   countOf,
@@ -9,6 +15,7 @@ import {
 
 const GRAMS_PER_CUBE = 4
 const MAX_CUBES = 25 // That is 100 g of sugar in every 100 g.
+const SUGAR_FREE = 0.5 // India lets a packet say so up to this many grams.
 const MAX_QUOTE = 40 // Longer names are several ingredients that ran together.
 const MAX_TITLE = 34 // Longer titles don't fit on one line of a phone.
 
@@ -41,8 +48,9 @@ export type SugarRow = {
 
 /** Sum up a result in one heading and one sentence. */
 export function describeResult(result: ScanResult): Verdict {
-  const { rating, summary, warnings, ingredients } = result
-  const found = summary.sugars.length + summary.possible_sugars.length
+  const { nutrition, rating, summary, warnings, ingredients } = result
+  const found = countSugars(result)
+  if (nutrition) return describeNutrition(nutrition, result)
 
   if (warnings.length > 0) {
     const heading =
@@ -79,6 +87,73 @@ export function describeResult(result: ScanResult): Verdict {
     detail: `We checked ${count}, and found no sugar that we know.`,
     cubes: 0,
   }
+}
+
+/** The table has the exact amount, also of sugar that the list has no name for. */
+function describeNutrition(nutrition: Nutrition, result: ScanResult): Verdict {
+  const { total_sugars, unit, concern } = nutrition
+  const added = nutrition.added_sugars ?? 0
+  const { worth_checking } = result.summary
+  const isClear = result.warnings.length === 0
+  const hasNoName = isClear && countSugars(result) === 0
+  const amount = `${total_sugars} g in every 100 ${unit}`
+
+  if (hasNoName && total_sugars <= SUGAR_FREE) {
+    return {
+      tone: 'none',
+      heading: 'No sugar found',
+      detail: `The nutrition table says ${amount}.`,
+      cubes: 0,
+    }
+  }
+
+  const cubes = countExactCubes(nutrition)
+  const size = cubes && `That's ${cubes.text.toLowerCase()}.`
+  const verdict = { tone: concern, cubes: cubes?.count ?? 0 }
+  if (hasNoName && added <= SUGAR_FREE) {
+    const source = worth_checking.length > 0 ? worth_checking : ['milk', 'fruit']
+    return {
+      ...verdict,
+      heading: 'No added sugar',
+      detail: `It still has ${total_sugars} g of sugar in every 100 ${unit}, from ingredients like ${joinWords(source)}. ${size}`,
+    }
+  }
+
+  const sentences = [
+    added > 0 ? `${amount}, and ${added} g of that was added.` : `${amount}.`,
+    size,
+    hasNoName && "We don't know which ingredient it is.",
+    ...result.warnings,
+  ]
+  return {
+    ...verdict,
+    heading: HEADINGS[concern],
+    detail: sentences.filter(Boolean).join(' '),
+  }
+}
+
+/** Write how many grams of sugar there are in every 100, or null if we can't. */
+export function formatGrams({ nutrition, rating }: ScanResult): string | null {
+  if (nutrition) return `${nutrition.total_sugars} g`
+  const share = rating?.share
+  return share && countCubes(share)
+    ? formatShare(share, 0).replace('%', ' g')
+    : null
+}
+
+/** Whether the amounts are for 100 ml instead of 100 g. */
+export function isDrink({ nutrition, rating }: ScanResult): boolean {
+  return nutrition ? nutrition.unit === 'ml' : (rating?.is_drink ?? false)
+}
+
+function countSugars({ summary }: ScanResult): number {
+  return summary.sugars.length + summary.possible_sugars.length
+}
+
+/** Turn the amount in the nutrition table into sugar cubes. */
+export function countExactCubes({ total_sugars }: Nutrition) {
+  if (total_sugars <= SUGAR_FREE) return null
+  return countCubes({ low: total_sugars, high: total_sugars })
 }
 
 /** Turn a share into sugar cubes, or null if the range is too wide to help. */
@@ -120,13 +195,16 @@ export function describeShortly(result: ScanResult): {
   cubes: number
   text: string
 } {
-  const { rating, summary } = result
-  if (!rating) return { cubes: 0, text: describeResult(result).heading }
-
-  const cubes = countCubes(rating.share)
+  const { nutrition, rating } = result
+  const cubes = nutrition
+    ? countExactCubes(nutrition)
+    : countCubes(rating?.share)
   if (cubes) return { cubes: cubes.count, text: cubes.short }
+  if (nutrition || !rating) {
+    return { cubes: 0, text: describeResult(result).heading }
+  }
 
-  const count = summary.sugars.length + summary.possible_sugars.length
+  const count = countSugars(result)
   const sugars = count === 1 ? '1 sugar' : `${count} sugars`
   return { cubes: 0, text: `${sugars}, amount not printed` }
 }
