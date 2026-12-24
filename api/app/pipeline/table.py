@@ -257,7 +257,11 @@ class Table:
 
         column: list[list[Piece]] = [[] for _ in self.names]
         for i in sorted(range(len(self.names)), key=lambda i: self.names[i].y):
-            below = [number for number in self.rows[i] if number.y > heading.y]
+            below = [
+                number
+                for number in self.rows[i]
+                if number.y > heading.y + MAX_DISTANCE * number.height
+            ]
             near = [n for n in below if measure_shift(n) < n.height * MAX_SHIFT]
             if near:
                 column[i] = sorted(near, key=measure_shift)

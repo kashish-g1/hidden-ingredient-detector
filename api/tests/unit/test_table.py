@@ -143,3 +143,23 @@ def test_a_column_is_found_even_if_a_number_is_missing():
         if row
     }
     assert found == {"Energy": "539", "Fat": "30.9"}
+
+
+def test_a_column_starts_below_its_heading():
+    # The end of the next heading, "Per serve (11.9 g)", is a little lower.
+    lines = [
+        make_line("100 g", left=300, top=0, width=80),
+        make_line("Serving 11.9 g", left=240, top=8, width=200),
+        make_line("Protein", left=0, top=60, width=100),
+        make_line("6.4", left=310, top=60, width=60),
+        make_line("0.8", left=400, top=60, width=50),
+        make_line("Fat", left=0, top=110, width=100),
+        make_line("24.8", left=310, top=110, width=60),
+        make_line("2.9", left=400, top=110, width=50),
+    ]
+    pieces = read_pieces(lines, is_known)
+    table = Table(pieces.names, pieces.numbers)
+
+    column = table.find_column(pieces.headings[0])
+
+    assert [row[0].text for row in column if row] == ["6.4", "24.8"]
