@@ -1,3 +1,4 @@
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import BaseModel
@@ -9,8 +10,10 @@ from app.pipeline.analyze import (
     rate_product,
     summarize,
 )
+from app.pipeline.claims import ClaimCheck, ClaimChecker, Label
 from app.pipeline.detect import SugarDetector, SugarMatch
-from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.extract import MIN_CONFIDENCE, extract_ingredient_text
+from app.pipeline.layout import group_lines
 from app.pipeline.ocr import OcrEngine, OcrLine
 from app.pipeline.photo import PhotoError, prepare_photo
 from app.pipeline.separate import Ingredient, parse_ingredients
@@ -23,8 +26,15 @@ HARD_TO_READ = (
     "Some of the ingredient list was hard to read, so sugars may be missing and "
     "positions may be wrong. Try a closer photo, taken straight on."
 )
+NO_FRONT_TEXT = (
+    "We couldn't read any text. Try better light, and move closer to the packet."
+)
+NOT_THE_FRONT = (
+    "This looks like the ingredient list. Please photograph the front of the packet."
+)
 BUSY = "We're reading a lot of photos right now. Please try again in a minute."
 
+INGREDIENTS_HEADING = re.compile(r"\bingredients?\s*:", re.IGNORECASE)
 MAX_WAIT_SECONDS = 30
 
 # One worker means one photo at a time. Each photo needs a lot of memory.
@@ -45,6 +55,11 @@ class ScanResult(BaseModel):
 class PhotoScanResult(ScanResult):
     text: str
     warnings: list[str]
+
+
+class FrontResult(BaseModel):
+    claims: list[ClaimCheck]
+    text: str
 
 
 def scan_text(text: str, detector: SugarDetector, is_clear: bool = True) -> ScanResult:
@@ -102,3 +117,25 @@ def scan_photo(
         text=extracted.text,
         warnings=warnings,
     )
+
+
+def scan_front(
+    data: bytes,
+    ingredient_text: str,
+    ocr: OcrEngine,
+    detector: SugarDetector,
+    checker: ClaimChecker,
+) -> FrontResult:
+    """Compare a photo of the front with an ingredient list we read before."""
+    lines = [
+        line for line in read_photo(data, ocr) if line.confidence >= MIN_CONFIDENCE
+    ]
+    text = "\n".join(line.text for line in lines)
+    if not text:
+        raise PhotoError(NO_FRONT_TEXT)
+    if INGREDIENTS_HEADING.search(text):
+        raise PhotoError(NOT_THE_FRONT)
+
+    scan = scan_text(ingredient_text, detector)
+    label = Label(scan.ingredients, scan.matches)
+    return FrontResult(claims=checker.check(group_lines(lines), label), text=text)
