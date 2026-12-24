@@ -92,6 +92,9 @@ MAX_ENERGY_ERROR = 0.08  # The energy fits this well on 93 of 100 Indian packets
 MIN_ENERGY_ERROR = 5  # In kcal, because small numbers are rounded more.
 ROUNDING = 0.5
 
+MAX_RATIO_ERROR = 0.04  # Between the numbers for 100 g and for one serving.
+MIN_RATIO_ERROR = 0.1
+
 # The numbers of a nutrient. The best one comes first.
 Rows = dict[Nutrient, list[Piece]]
 Known = list[tuple[Nutrient, Piece]]
@@ -208,10 +211,21 @@ def read_table(known: Known, pieces: Pieces, end: float) -> Nutrition | None:
     ]
     table = Table(names, numbers)
 
-    # Without a heading, we don't know what the numbers are for. A packet with
-    # several products has a column for each, and we don't know which one is meant.
     headings = find_headings(pieces.headings, table, places[0], end)
-    answers = [read_column(known, table, heading) for heading in headings]
+    if not headings:
+        misread = find_misread_headings(numbers, known, table)
+        headings = find_headings(misread, table, places[0], end)
+    if headings:
+        answers = [read_column(known, table, heading) for heading in headings]
+    else:
+        answers = [
+            read_rows(rows, serving.unit)
+            for serving in pieces.servings
+            for rows in compare_with_serving(known, table, serving)
+        ]
+
+    # A packet with several products has a column for each, and we don't know which
+    # one is meant.
     found = [nutrition for nutrition in answers if nutrition]
     is_sure = len({nutrition.total_sugars for nutrition in found}) == 1
     return found[0] if is_sure else None
@@ -230,16 +244,32 @@ def find_headings(
     return [heading for gap, heading in above if gap < above[0][0] + 1]
 
 
+def find_misread_headings(
+    numbers: list[Piece], known: Known, table: Table
+) -> list[Piece]:
+    """Return every "1009" that isn't in one of the rows, because it means "100 g"."""
+    rows = [table.rows[table.names.index(name)] for _, name in known]
+    in_rows = {number for row in rows for number in row}
+    return [n for n in numbers if n.text in ("1008", "1009") and n not in in_rows]
+
+
 def read_column(known: Known, table: Table, heading: Piece) -> Nutrition | None:
     for rows in choose_numbers(known, table, heading):
-        rows = drop_misread_units(rows)
-        if fits_together(rows):
-            return Nutrition(
-                total_sugars=rows[Nutrient.TOTAL_SUGARS][0].value,
-                added_sugars=read_added_sugars(rows),
-                unit="ml" if heading.unit == "ml" else "g",
-            )
+        nutrition = read_rows(rows, heading.unit)
+        if nutrition:
+            return nutrition
     return None
+
+
+def read_rows(rows: Rows, unit: str) -> Nutrition | None:
+    rows = drop_misread_units(rows)
+    if not fits_together(rows):
+        return None
+    return Nutrition(
+        total_sugars=rows[Nutrient.TOTAL_SUGARS][0].value,
+        added_sugars=read_added_sugars(rows),
+        unit="ml" if unit == "ml" else "g",
+    )
 
 
 def choose_numbers(known: Known, table: Table, heading: Piece) -> list[Rows]:
@@ -266,6 +296,33 @@ def choose_numbers(known: Known, table: Table, heading: Piece) -> list[Rows]:
         return [below] if has_columns else [below, first]
     is_title = all(heading.x < row[0].x for row in first.values())
     return [first] if is_title or not has_columns else []
+
+
+def compare_with_serving(known: Known, table: Table, serving: Piece) -> list[Rows]:
+    """Find out which column is for 100 g without its heading.
+
+    If one serving is 11.9 g, its numbers are 0.119 times the numbers for 100 g.
+    """
+    rows: Rows = {}
+    for nutrient, name in known:
+        row = table.rows[table.names.index(name)]
+        if len(row) > 1:
+            rows.setdefault(nutrient, row)
+    swapped = {nutrient: [row[1], row[0], *row[2:]] for nutrient, row in rows.items()}
+    ratio = serving.value / 100
+    return [columns for columns in (rows, swapped) if has_ratio(columns, ratio)]
+
+
+def has_ratio(rows: Rows, ratio: float) -> bool:
+    """Whether the second number is the first one times this ratio, in most rows."""
+    fitting = 0
+    for first, second, *_ in rows.values():
+        expected = first.value * ratio
+        error = max(expected * MAX_RATIO_ERROR, MIN_RATIO_ERROR)
+        # A tiny number is rounded so much that it proves nothing.
+        if expected > error and abs(second.value - expected) <= error:
+            fitting += 1
+    return fitting >= max(MIN_ROWS, len(rows) / 2)
 
 
 def drop_misread_units(rows: Rows) -> Rows:

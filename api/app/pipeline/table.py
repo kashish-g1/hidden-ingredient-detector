@@ -22,7 +22,12 @@ NUMBER = re.compile(
 )
 # The reader takes the g of "100 g" for a 9, and "0 g" for "Og", "08" or "09".
 HUNDRED = re.compile(
-    r"(?<![\d.,])100\s*(?:g|gm|gms|gram|grams|(ml))\b|per\s*100[9q]\b", re.IGNORECASE
+    r"(?<![\d.,])100'?\s*(?:g\w{0,4}|(m[l1i|]))(?=\W|$|serv|per)|per\s*100[89q]\b",
+    re.IGNORECASE,
+)
+SERVING = re.compile(  # "Serving size: 30 g", or "1 serve = 11.9 g".
+    r"(?:serv|size|portion|pack|per)\D{0,25}(\d+(?:[.,]\d+)?)\s*(?:g|(ml))",
+    re.IGNORECASE,
 )
 LETTER_O = re.compile(r"(?<!\w)o(?=\s?(?:g|mg|mcg)\b)", re.IGNORECASE)
 ZERO_GRAMS = re.compile(r"(?<![\w.,])0[89]\b")
@@ -70,11 +75,12 @@ class Pieces(NamedTuple):
     names: list[Piece]
     numbers: list[Piece]
     headings: list[Piece]
+    servings: list[Piece]
 
 
 def read_pieces(lines: Iterable[OcrLine], is_known: Callable[[str], bool]) -> Pieces:
-    """Find the names, the numbers and the headings "100 g" in all lines."""
-    pieces = Pieces([], [], [])
+    """Find the names, the numbers, the headings "100 g" and the servings."""
+    pieces = Pieces([], [], [], [])
     for number, line in enumerate(lines):
         for everything, found in zip(pieces, split_line(line, number), strict=True):
             everything += found
@@ -85,7 +91,7 @@ def read_pieces(lines: Iterable[OcrLine], is_known: Callable[[str], bool]) -> Pi
         for heading in pieces.headings
         if not any(is_next_to(weight, heading) for weight in weights)
     ]
-    return Pieces(names, pieces.numbers, headings)
+    return pieces._replace(names=names, headings=headings)
 
 
 def is_next_to(name: Piece, number: Piece) -> bool:
@@ -110,12 +116,15 @@ def split_line(line: OcrLine, number: int) -> Pieces:
     def blank(match: re.Match[str]) -> str:
         return " " * len(match.group())
 
-    pieces = Pieces([], [], [])
+    pieces = Pieces([], [], [], [])
     text = ZERO_GRAMS.sub("0g", LETTER_O.sub("0", line.text))
     for match in HUNDRED.finditer(text):
-        unit = match[1] or "g"
+        unit = "ml" if match[1] else "g"
         pieces.headings.append(cut(*match.span(), text=match.group(), unit=unit))
-    text = IN_BRACKETS.sub(blank, HUNDRED.sub(blank, text))
+    text = HUNDRED.sub(blank, text)
+    for match in SERVING.finditer(text):
+        pieces.servings.append(cut(*match.span(1), text=match[1], unit=match[2] or "g"))
+    text = IN_BRACKETS.sub(blank, text)
     end = 0
     for match in [*NUMBER.finditer(text), None]:
         start = match.start() if match else len(text)

@@ -175,6 +175,56 @@ def test_numbers_for_a_serving_are_not_enough():
     assert find_nutrition(make_table(*rows)) is None
 
 
+def test_reads_a_heading_whose_g_became_a_9():
+    rows = [("Nutrition facts", "1009"), *SPREAD[1:]]
+
+    assert find_nutrition(make_table(*rows)) is not None
+
+
+def test_a_1009_in_the_table_is_not_a_heading():
+    table = make_table(
+        ("Nutrition facts", "Per serving 43 g"),
+        ("Energy (kJ)", "1009"),
+        ("Protein (g)", "2.8"),
+        ("Carbohydrate (g)", "25.7"),
+        ("Total sugars (g)", "25.0"),
+        ("Total fat (g)", "13.9"),
+    )
+
+    assert find_nutrition(table) is None
+
+
+def make_two_columns(title: str, order: int = 1) -> list[OcrLine]:
+    """A chocolate bar, for 100 g and for one serving of 11.9 g."""
+    return make_table(
+        (title,),
+        *(
+            (name, *numbers[::order])
+            for name, *numbers in [
+                ("Energy (kcal)", "438", "52"),
+                ("Protein (g)", "6.4", "0.8"),
+                ("Carbohydrate (g)", "47.4", "5.6"),
+                ("Total sugars (g)", "35.1", "4.2"),
+                ("Added sugars (g)", "28.9", "3.4"),
+                ("Total fat (g)", "24.8", "2.9"),
+            ]
+        ),
+    )
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_the_serving_size_tells_which_column_is_for_100_g(order):
+    nutrition = find_nutrition(make_two_columns("1 serve = 11.9 g", order))
+
+    assert nutrition is not None
+    assert (nutrition.total_sugars, nutrition.added_sugars) == (35.1, 28.9)
+
+
+@pytest.mark.parametrize("title", ["Nutrition facts", "1 serve = 15 g"])
+def test_does_not_guess_which_column_is_for_100_g(title):
+    assert find_nutrition(make_two_columns(title)) is None
+
+
 def test_the_weight_of_the_packet_is_not_a_heading():
     rows = [("Net weight", "100 g"), *SPREAD[1:]]
 

@@ -10,7 +10,7 @@ def is_known(text: str) -> bool:
 
 
 def read(*lines: OcrLine) -> dict[str, list[str]]:
-    """Return the text of all names, numbers and headings."""
+    """Return the text of all pieces."""
     pieces = read_pieces(lines, is_known)
     return {
         kind: [f"{piece.text} {piece.unit}".strip() for piece in found]
@@ -45,7 +45,10 @@ def read_rows(lines: list[OcrLine]) -> dict[str, list[str]]:
     ],
 )
 def test_cuts_a_line_into_names_and_numbers(text, names, numbers):
-    assert read(make_line(text)) == {"names": names, "numbers": numbers, "headings": []}
+    found = read(make_line(text))
+
+    assert (found["names"], found["numbers"]) == (names, numbers)
+    assert found["headings"] == []
 
 
 @pytest.mark.parametrize(
@@ -55,6 +58,11 @@ def test_cuts_a_line_into_names_and_numbers(text, names, numbers):
         ("PER 100ML", ["ml"]),
         ("Typical values per 100gm", ["g"]),
         ("Per 1009", ["g"]),
+        ("100g9", ["g"]),
+        ("Per 100 gserve", ["g"]),
+        ("Per 100'ml (Approx.)", ["ml"]),
+        ("PER 100mI", ["ml"]),
+        ("100 mlPer Serve", ["ml"]),
         ("Per serving 30 g", []),
         ("Per 1100 g", []),
         ("Net weight 100 g", []),
@@ -64,6 +72,19 @@ def test_finds_the_heading(text, units):
     headings = read_pieces([make_line(text)], is_known).headings
 
     assert [heading.unit for heading in headings] == units
+
+
+@pytest.mark.parametrize(
+    ("text", "servings"),
+    [
+        ("1serve=11.9g.Pack contains 1 serve.", ["11.9 g"]),
+        ("Serve Size: 200 ml; 2.5 servings in this pack", ["200 ml"]),
+        ("Per 100 g Per 30 g", ["30 g"]),
+        ("50 g added sugar, 2000 mg sodium per day", []),
+    ],
+)
+def test_finds_the_size_of_a_serving(text, servings):
+    assert read(make_line(text))["servings"] == servings
 
 
 @pytest.mark.parametrize(
