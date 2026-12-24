@@ -8,15 +8,29 @@ and the fat. So we only believe a table if its numbers fit together.
 import math
 import re
 from enum import StrEnum
-from itertools import pairwise
 from statistics import median
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 from rapidfuzz import fuzz
 
 from app.pipeline.layout import MIN_CONFIDENCE, turn_upright
 from app.pipeline.ocr import CLEAR_CONFIDENCE, OcrLine
+from app.pipeline.rate import DRINK_LIMITS, FOOD_LIMITS, Concern, rate_percent
 from app.pipeline.table import Piece, Pieces, Table, read_pieces
+
+NO_TABLE = (
+    "We couldn't find the nutrition table. Please photograph the part of the packet "
+    "that lists energy, protein and sugars."
+)
+ONLY_FOR_SERVINGS = (
+    "We couldn't find a column for 100 g or 100 ml. Some packets only print how much "
+    "there is in one serving, and that is hard to compare."
+)
+UNCLEAR_TABLE = (
+    "We couldn't read all the numbers in this table. Try a closer photo, taken "
+    "straight on."
+)
 
 
 class Nutrient(StrEnum):
@@ -86,14 +100,19 @@ class Nutrition(BaseModel):
     """What the packet prints about sugar, in grams."""
 
     total_sugars: float
-    added_sugars: float | None
-    unit: str  # The numbers are for 100 of these: "g" or "ml".
+    added_sugars: float | None  # None if the table doesn't say, or isn't clear.
+    unit: Literal["g", "ml"]  # The numbers are for 100 of these.
+
+    @computed_field
+    @property
+    def concern(self) -> Concern:
+        limits = DRINK_LIMITS if self.unit == "ml" else FOOD_LIMITS
+        return rate_percent(self.total_sugars, limits)
 
 
 def find_nutrition(lines: list[OcrLine]) -> Nutrition | None:
     """Return the sugar in 100 g or 100 ml, if the numbers fit together."""
-    clear = [line for line in lines if line.confidence >= MIN_CONFIDENCE]
-    pieces = read_pieces(turn_upright(clear))
+    pieces = find_pieces(lines)
     end = -math.inf
     for known in split_tables(find_known(pieces.names), pieces.headings):
         if len(known) >= MIN_ROWS:
@@ -102,6 +121,19 @@ def find_nutrition(lines: list[OcrLine]) -> Nutrition | None:
                 return nutrition
             end = known[-1][1].y
     return None
+
+
+def explain_failure(lines: list[OcrLine]) -> str:
+    """Tell people what to do if we find no answer in their photo of a table."""
+    pieces = find_pieces(lines)
+    if len(find_known(pieces.names)) < MIN_ROWS:
+        return NO_TABLE
+    return UNCLEAR_TABLE if pieces.headings else ONLY_FOR_SERVINGS
+
+
+def find_pieces(lines: list[OcrLine]) -> Pieces:
+    clear = [line for line in lines if line.confidence >= MIN_CONFIDENCE]
+    return read_pieces(turn_upright(clear))
 
 
 def find_nutrient(text: str) -> Nutrient | None:
@@ -181,7 +213,7 @@ def read_table(known: Known, pieces: Pieces, end: float) -> Nutrition | None:
             return Nutrition(
                 total_sugars=rows[Nutrient.TOTAL_SUGARS][0].value,
                 added_sugars=read_added_sugars(rows),
-                unit=heading.unit,
+                unit="ml" if heading.unit == "ml" else "g",
             )
     return None
 

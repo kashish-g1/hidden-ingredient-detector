@@ -72,6 +72,7 @@ def read_as(text: str, detector) -> PhotoScanResult:
     return PhotoScanResult(
         **dict(result),
         allergens=Allergens(contains=[], may_contain=[]),
+        nutrition=None,
         text=text,
         warnings=[],
     )
