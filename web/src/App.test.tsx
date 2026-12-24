@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ScanResult } from './api/scans'
@@ -38,8 +38,22 @@ afterEach(cleanup)
 
 async function choosePhoto() {
   render(<App />)
-  await userEvent.upload(screen.getByLabelText('Choose a photo'), photo)
+  await uploadPhoto()
 }
+
+async function uploadPhoto() {
+  const picker = screen.getByLabelText('Choose a photo of the label')
+  await userEvent.upload(picker, photo)
+}
+
+test('offers the camera and the photo library', () => {
+  render(<App />)
+
+  const camera = screen.getByLabelText('Photograph the label')
+  const library = screen.getByLabelText('Choose from my photos')
+  expect(camera.getAttribute('capture')).toBe('environment')
+  expect(library.hasAttribute('capture')).toBe(false)
+})
 
 test('sends the smaller photo to the API', async () => {
   fakeFetch.mockResolvedValue(Response.json(result))
@@ -64,13 +78,33 @@ test('shows the photo, the answer, any warnings and the ingredients', async () =
   expect(screen.getAllByRole('listitem')).toHaveLength(2)
 })
 
-test('blocks a second photo while the first is being read', async () => {
+test('hides the buttons while a photo is being read', async () => {
   fakeFetch.mockReturnValue(new Promise(() => {})) // An answer that never comes.
 
   await choosePhoto()
 
-  const picker = screen.getByLabelText<HTMLInputElement>('Reading the label…')
-  expect(picker.disabled).toBe(true)
+  screen.getByRole('heading', { name: 'Reading the label' })
+  expect(screen.queryByLabelText('Choose a photo of the label')).toBeNull()
+})
+
+test('stops the request when someone cancels', async () => {
+  fakeFetch.mockReturnValue(new Promise(() => {}))
+
+  await choosePhoto()
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  screen.getByRole('heading', { name: 'How much sugar is in it?' })
+  const options = fakeFetch.mock.lastCall?.[1]
+  expect(options?.signal?.aborted).toBe(true)
+})
+
+test('reads a photo that is dropped on the page', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+  render(<App />)
+
+  fireEvent.drop(screen.getByRole('main'), { dataTransfer: { files: [photo] } })
+
+  await screen.findByText('1 sugar found.')
 })
 
 test("shows the API's own message when it refuses a photo", async () => {
@@ -90,7 +124,7 @@ test('shows a general message when the server breaks', async () => {
   await choosePhoto()
 
   const alert = await screen.findByRole('alert')
-  expect(alert.textContent).toBe('Something went wrong. Please try again.')
+  expect(alert.textContent).toBe('Something went wrong on our side.')
 })
 
 test("says so when the server can't be reached", async () => {
@@ -100,4 +134,24 @@ test("says so when the server can't be reached", async () => {
 
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toContain("We couldn't reach the server")
+})
+
+test('lets people try again after a problem', async () => {
+  fakeFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  fakeFetch.mockResolvedValueOnce(Response.json(result))
+
+  await choosePhoto()
+  await screen.findByRole('heading', { name: 'Please try again' })
+  await uploadPhoto()
+
+  await screen.findByText('1 sugar found.')
+})
+
+test('goes back to the start to check another label', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+
+  await choosePhoto()
+  await userEvent.click(await screen.findByText('Check another label'))
+
+  screen.getByRole('heading', { name: 'How much sugar is in it?' })
 })

@@ -1,0 +1,22 @@
+import { useEffect, useState } from 'react'
+
+const SLOW_AFTER_MS = 8000
+
+/** A moving line, so people can see that we're still working. */
+export default function Waiting() {
+  const [isSlow, setIsSlow] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div role="status" className="flex flex-col gap-6 text-lg">
+      <div className="h-0.5 overflow-hidden bg-ink/20">
+        <div className="h-full w-1/3 animate-sweep bg-ink motion-reduce:animate-none" />
+      </div>
+      <p>{isSlow ? 'Still reading. Thanks for waiting.' : 'A few seconds.'}</p>
+    </div>
+  )
+}
