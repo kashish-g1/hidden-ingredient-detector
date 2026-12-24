@@ -38,8 +38,22 @@ afterEach(cleanup)
 
 async function choosePhoto() {
   render(<App />)
-  await userEvent.upload(screen.getByLabelText('Choose a photo'), photo)
+  await uploadPhoto()
 }
+
+async function uploadPhoto() {
+  const picker = screen.getByLabelText('Choose a photo of the label')
+  await userEvent.upload(picker, photo)
+}
+
+test('offers the camera and the photo library', () => {
+  render(<App />)
+
+  const camera = screen.getByLabelText('Photograph the label')
+  const library = screen.getByLabelText('Choose from my photos')
+  expect(camera.getAttribute('capture')).toBe('environment')
+  expect(library.hasAttribute('capture')).toBe(false)
+})
 
 test('sends the smaller photo to the API', async () => {
   fakeFetch.mockResolvedValue(Response.json(result))
@@ -64,13 +78,13 @@ test('shows the photo, the answer, any warnings and the ingredients', async () =
   expect(screen.getAllByRole('listitem')).toHaveLength(2)
 })
 
-test('blocks a second photo while the first is being read', async () => {
+test('hides the buttons while a photo is being read', async () => {
   fakeFetch.mockReturnValue(new Promise(() => {})) // An answer that never comes.
 
   await choosePhoto()
 
-  const picker = screen.getByLabelText<HTMLInputElement>('Reading the label…')
-  expect(picker.disabled).toBe(true)
+  screen.getByRole('heading', { name: 'Reading the label' })
+  expect(screen.queryByLabelText('Choose a photo of the label')).toBeNull()
 })
 
 test("shows the API's own message when it refuses a photo", async () => {
@@ -100,4 +114,24 @@ test("says so when the server can't be reached", async () => {
 
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toContain("We couldn't reach the server")
+})
+
+test('lets people try again after a problem', async () => {
+  fakeFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  fakeFetch.mockResolvedValueOnce(Response.json(result))
+
+  await choosePhoto()
+  await screen.findByRole('heading', { name: 'Please try again' })
+  await uploadPhoto()
+
+  await screen.findByText('1 sugar found.')
+})
+
+test('goes back to the start to check another label', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+
+  await choosePhoto()
+  await userEvent.click(await screen.findByText('Check another label'))
+
+  screen.getByRole('heading', { name: 'How much sugar is in it?' })
 })

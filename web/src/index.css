@@ -1,1 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #121212;
+  --color-home: #bcd0dc;
+}
