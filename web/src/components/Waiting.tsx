@@ -16,7 +16,11 @@ export default function Waiting() {
       <div className="h-0.5 overflow-hidden bg-current/20">
         <div className="h-full w-1/3 animate-sweep bg-current motion-reduce:animate-none" />
       </div>
-      <p>{isSlow ? 'Still reading. Thanks for waiting.' : 'A few seconds.'}</p>
+      <p className="text-balance">
+        {isSlow
+          ? 'Still working. Our server may need half a minute to wake up.'
+          : 'A few seconds.'}
+      </p>
     </div>
   )
 }

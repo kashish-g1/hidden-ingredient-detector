@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app.main import app
 from app.pipeline.ocr import OcrLine
+from app.pipeline.photo import MAX_BYTES
 from app.pipeline.run import BUSY, BusyError
 from app.routes import scans
 from app.routes.dependencies import get_ocr
@@ -107,7 +108,7 @@ def test_photo_without_readable_text_is_rejected(client, ocr):
 
 @pytest.mark.parametrize(
     ("data", "message"),
-    [(b"not a photo", "JPEG, PNG or WebP"), (b"x" * 6_000_000, "5 MB")],
+    [(b"not a photo", "JPEG, PNG or WebP"), (b"x" * (MAX_BYTES + 1), "5 MB")],
     ids=["wrong type", "too big"],
 )
 def test_unusable_file_is_rejected(client, data, message):
@@ -115,6 +116,19 @@ def test_unusable_file_is_rejected(client, data, message):
 
     assert response.status_code == 422
     assert message in response.json()["detail"]
+
+
+@pytest.mark.parametrize("size", ["10000000000", ""], ids=["huge", "unknown"])
+def test_huge_request_is_refused_before_it_arrives(client, size):
+    page = "https://kashish-g1.github.io"
+
+    response = client.post(
+        "/api/v1/scans", headers={"Content-Length": size, "Origin": page}
+    )
+
+    assert response.status_code == 413
+    assert "5 MB" in response.json()["detail"]
+    assert response.headers["access-control-allow-origin"] == page
 
 
 def test_missing_photo_is_rejected(client):

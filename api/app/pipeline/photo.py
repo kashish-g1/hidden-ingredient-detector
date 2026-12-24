@@ -12,6 +12,7 @@ MIN_SIDE = 100
 MAX_SIDE = 2000
 MAX_SIDE_RATIO = 8
 
+TOO_LARGE = "This photo is larger than 5 MB. Please use a smaller one."
 TOO_MANY_PIXELS = "This photo has too many pixels. Please use a smaller one."
 
 
@@ -33,7 +34,7 @@ def check_dimensions(width: int, height: int) -> None:
 def prepare_photo(data: bytes) -> np.ndarray:
     """Turn an uploaded file into an upright RGB image of a sensible size."""
     if len(data) > MAX_BYTES:
-        raise PhotoError("This photo is larger than 5 MB. Please use a smaller one.")
+        raise PhotoError(TOO_LARGE)
     try:
         with Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS) as photo:
             check_dimensions(*photo.size)

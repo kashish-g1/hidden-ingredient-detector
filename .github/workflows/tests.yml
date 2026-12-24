@@ -1,3 +1,5 @@
+# Tests every pull request. After a merge, it also puts the new version online.
+# deploy/setup.sh gives this repository the secrets and the API_URL for that.
 name: Tests
 
 on:
@@ -7,6 +9,11 @@ on:
 
 permissions:
   contents: read
+
+# A newer push stops the run of an older one, so the newest version wins.
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   api:
@@ -60,17 +67,28 @@ jobs:
 
       - name: Check the types and build
         run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+
+      - name: Keep the tested page
+        if: github.event_name == 'push' && vars.API_URL
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/dist
 
   image:
     name: Docker image
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Get the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the image
-        run: docker build --tag detector .
+        run: docker build --build-arg "VERSION=$GITHUB_SHA" --tag detector .
 
       - name: Start it with the memory of a small server
         run: docker run --detach --name detector --memory 1g --publish 8000:8000 detector
@@ -93,3 +111,65 @@ jobs:
       - name: Show what the app printed
         if: failure()
         run: docker logs detector
+
+      - name: Keep the tested image
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in "$GITHUB_SHA" latest; do
+            docker tag detector "ghcr.io/$GITHUB_REPOSITORY:$tag"
+            docker push "ghcr.io/$GITHUB_REPOSITORY:$tag"
+          done
+
+  deploy-api:
+    name: Put the API online
+    needs: [api, web, image]
+    if: github.event_name == 'push' && vars.API_URL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write # Proves to Azure who we are, instead of a password.
+    env:
+      NAME: ${{ github.event.repository.name }}
+    steps:
+      - name: Sign in to Azure
+        uses: azure/login@d15488eb7f3005571fa6967c48811bf2fe576819 # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Start the new version
+        run: >-
+          az containerapp update --name "$NAME" --resource-group "$NAME"
+          --image "ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA" --output none
+
+      - name: Wait until the new version answers
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          for _ in {1..20}; do
+            answer=$(curl --silent --max-time 60 "$API_URL/api/v1/health" || true)
+            echo "$answer"
+            if [[ $answer == *"$GITHUB_SHA"* ]]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+
+  deploy-page:
+    name: Put the page online
+    needs: deploy-api # A new page may need something that only the new API has.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Give the page to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -32,7 +32,7 @@ export function canShare(): boolean {
 
 /** Open the phone's own share menu, or copy the message without one. */
 export async function share(text: string): Promise<Shared> {
-  const url = location.origin
+  const url = new URL('.', location.href).href
   if ('share' in navigator) {
     try {
       await navigator.share({ text, url })

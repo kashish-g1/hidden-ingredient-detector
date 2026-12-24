@@ -1,3 +1,6 @@
+/** Where the API is. Empty if it has the same address as this page. */
+export const API_URL: string = import.meta.env.VITE_API_URL ?? ''
+
 const NO_CONNECTION =
   "We couldn't reach the server. Are you connected to the internet?"
 const UNKNOWN_PROBLEM = 'Something went wrong on our side.'
@@ -23,7 +26,11 @@ export async function postForm<Answer>(
   const body = new FormData()
   for (const [name, value] of Object.entries(fields)) body.append(name, value)
 
-  const response = await request(address, { method: 'POST', body, signal })
+  const response = await request(API_URL + address, {
+    method: 'POST',
+    body,
+    signal,
+  })
   return response.json()
 }
 
