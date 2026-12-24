@@ -7,6 +7,7 @@ from rapidfuzz.distance import Levenshtein
 
 from app.dictionary import (
     SUGAR_CATEGORIES,
+    Category,
     GuardList,
     SugarDictionary,
     SugarEntry,
@@ -21,11 +22,18 @@ from app.pipeline.separate import Ingredient, Share
 MIN_FUZZY_LENGTH = 5
 MAX_TYPOS = 1
 
+# Most sugars end in -ose, so this finds ones that the dictionary doesn't have.
+SUGAR_ENDING = re.compile(r"\b(?!\w*cellulose)\w{4,}ose\b")
+
+# What a colour or a flavouring is made of is there in tiny amounts.
+TINY_AMOUNT = re.compile(r"\b(colou?r|flavou?r)(s|ings?)?\b")
+
 
 class MatchMethod(StrEnum):
     EXACT = "exact"
     PHRASE = "phrase"
     FUZZY = "fuzzy"
+    ENDING = "ending"
 
 
 class SugarMatch(BaseModel):
@@ -61,6 +69,15 @@ def build_phrase_pattern(phrases: list[str]) -> re.Pattern[str]:
     """Match any of the phrases as whole words, trying the longest first."""
     longest_first = sorted(phrases, key=len, reverse=True)
     return re.compile(r"\b(?:" + "|".join(map(re.escape, longest_first)) + r")\b")
+
+
+def describe_unknown(name: str) -> SugarEntry:
+    return SugarEntry(
+        name=name,
+        category=Category.AMBIGUOUS,
+        reason="We don't know this one, but names that end in -ose are often sugars.",
+        source="Its ending",
+    )
 
 
 def find_share(ingredient: Ingredient, method: MatchMethod) -> Share | None:
@@ -108,6 +125,8 @@ class SugarDetector:
         ]
         if any(match.is_all_sugar for match in matches):
             return matches  # Its brackets only say what this sugar is made of.
+        if TINY_AMOUNT.search(normalize_name(ingredient.name)):
+            return matches
 
         for child in ingredient.children:
             # The second thing in ingredient 3 is at most half of a third, so it
@@ -127,9 +146,13 @@ class SugarDetector:
             for phrase in self.sugar_pattern.findall(text)
         ]
         remaining = self.sugar_pattern.sub("|", text)
-        found += [
-            (entry, MatchMethod.FUZZY) for entry in self._find_misspelled(remaining)
-        ]
+        misspelled = self._find_misspelled(remaining)
+        found += [(entry, MatchMethod.FUZZY) for entry in misspelled]
+        if not misspelled:
+            found += [
+                (describe_unknown(word), MatchMethod.ENDING)
+                for word in SUGAR_ENDING.findall(remaining)
+            ]
         return found
 
     def _find_misspelled(self, text: str) -> list[SugarEntry]:

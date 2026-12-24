@@ -14,6 +14,11 @@ Wheat Bran (0.6%), Wheat Flour (0.5%), lodized Salt, Dextrose,
 Barley Flour (0.1%), Vitamins, Raising Agent (INS 500ii),
 Minerals, Antioxidant (INS 320)"""
 
+MALT_DRINK = """Cereal Extract 51%* (Barley, Wheat), Sugar, Cocoa Solids,
+Caramel colour (150c), Liquid Glucose, Protein Isolate, Maltodextrin,
+Milk Solids, Vitamins, Emulsifiers (E322, E471), Raising Agent (E500(i)),
+Minerals, Edible Salt"""
+
 
 @pytest.fixture(scope="module")
 def detector():
@@ -43,6 +48,15 @@ def test_oat_cereal_is_high_in_sugar(detector):
     assert result["matches"][2]["share"] == {"low": 10.7, "high": 19.0}
 
 
+def test_malt_drink_starts_with_a_hidden_sugar(detector):
+    result = scan_text(MALT_DRINK, detector)
+
+    assert result.summary.sugars == ["malt extract", "sugar", "glucose syrup"]
+    assert result.summary.worth_checking == ["maltodextrin"]
+    assert result.rating.concern == "high"
+    assert result.rating.share.low > 51
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -53,6 +67,9 @@ def test_oat_cereal_is_high_in_sugar(detector):
         "sucralose",
         "guar gum",
         "corn flour",
+        "colour (caramel)",
+        "lemon juice concentrate",
+        "methylcellulose",
     ],
 )
 def test_ingredients_that_are_not_sugars(detector, text):
@@ -60,7 +77,8 @@ def test_ingredients_that_are_not_sugars(detector, text):
 
 
 @pytest.mark.parametrize(
-    "text", ["tapioca syrup", "trehalose", "peaches in light syrup", "khand", "shakkar"]
+    "text",
+    ["tapioca syrup", "trehalose", "peaches in light syrup", "shakkar", "karupatti"],
 )
 def test_less_common_sugars_are_found(detector, text):
     assert len(scan_text(text, detector).matches) == 1

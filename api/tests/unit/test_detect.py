@@ -25,7 +25,7 @@ DICTIONARY = SugarDictionary(
 )
 
 
-GUARDS = GuardList(phrases=["sugar free", "no added sugar", "sugar snap"])
+GUARDS = GuardList(phrases=["sugar free", "no added sugar", "sugar snap", "sucralose"])
 DETECTOR = SugarDetector(DICTIONARY, GUARDS)
 
 
@@ -158,3 +158,22 @@ def test_correct_and_misspelled_sugars_are_both_found():
     matches = detect("sugar and liquid glucosc")
 
     assert [match.method for match in matches] == [MatchMethod.PHRASE, MatchMethod.FUZZY]
+
+
+def test_unknown_name_with_a_sugar_ending_is_worth_checking():
+    [match] = detect("flour, D-Tagatose, cellulose")
+
+    assert match.sugar.name == "tagatose"
+    assert match.method == MatchMethod.ENDING
+    assert not match.is_sugar
+
+
+@pytest.mark.parametrize("label", ["flavours (sugar)", "natural colour (glucose syrup)"])
+def test_sugar_in_a_colour_or_flavouring_is_too_little_to_count(label):
+    assert detect(label) == []
+
+
+def test_flavoured_food_is_still_checked():
+    [match] = detect("honey flavoured coating (sugar, oil)")
+
+    assert match.inside == "honey flavoured coating"
