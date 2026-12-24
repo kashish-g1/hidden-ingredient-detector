@@ -3,9 +3,11 @@ import type { Claim } from '../api/claims'
 import type { ScanResult } from '../api/scans'
 import cube from '../assets/sugar-cube.webp'
 import { type Verdict, describeResult } from '../result'
+import { writeMessage } from '../share'
 import ClaimCheck from './ClaimCheck'
 import CubePicture from './CubePicture'
 import Details from './Details'
+import ShareButton from './ShareButton'
 import SugarList from './SugarList'
 
 const COLORS: Record<Verdict['tone'], string> = {
@@ -47,13 +49,16 @@ export default function ResultScreen({
       >
         <header className="relative z-10 flex min-h-11 items-center justify-between px-6 pt-2.5 font-medium sm:text-lg landscape:px-12 landscape:pt-5">
           <p>Hidden Ingredient Detector</p>
-          <button
-            type="button"
-            onClick={onRestart}
-            className="hidden min-h-11 cursor-pointer hover:opacity-80 landscape:block"
-          >
-            New label
-          </button>
+          <div className="flex gap-8">
+            <ShareButton message={writeMessage(result, claims)} />
+            <button
+              type="button"
+              onClick={onRestart}
+              className="hidden min-h-11 cursor-pointer hover:opacity-80 landscape:block"
+            >
+              New label
+            </button>
+          </div>
         </header>
         {cubes > 0 && <CubePicture count={cubes} />}
         <div className="relative mt-auto px-6 pb-7 landscape:w-[58%] landscape:pr-0 landscape:pb-[7vh] landscape:pl-12">
