@@ -76,9 +76,13 @@ gh variable set API_URL --repo "$REPO" --body "$API_URL"
 step "5 of 5: Letting GitHub put everything online (about five minutes)"
 gh api --silent "repos/$REPO/pages" 2>/dev/null ||
   gh api --silent "repos/$REPO/pages" --method POST --field build_type=workflow
-RUN=$(gh run list --repo "$REPO" --workflow tests.yml --branch main --limit 1 \
-  --json databaseId --jq '.[0].databaseId')
-gh run rerun "$RUN" --repo "$REPO"
+gh workflow run tests.yml --repo "$REPO" --ref main
+sleep 10 # It takes GitHub a moment to start the run.
+RUN=$(gh run list --repo "$REPO" --workflow tests.yml --limit 1 \
+  --event workflow_dispatch --json databaseId --jq '.[0].databaseId')
 gh run watch "$RUN" --repo "$REPO" --exit-status
 
-step "Your app is online: $(gh api "repos/$REPO/pages" --jq .html_url)"
+PAGE=$(gh api "repos/$REPO/pages" --jq .html_url)
+curl --fail --silent --show-error --output /dev/null \
+  --retry 10 --retry-delay 5 --retry-all-errors "$PAGE"
+step "Your app is online: $PAGE"
