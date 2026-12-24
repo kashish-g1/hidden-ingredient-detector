@@ -67,6 +67,23 @@ def test_a_title_belongs_to_the_first_column():
     assert nutrition.total_sugars == 56.3
 
 
+def test_reads_a_table_right_next_to_the_ingredient_list():
+    table = make_table(
+        ("Sugar, Milk solids,", "Values", "Per 100 g"),
+        ("Vegetable fat, Maida,", "Energy (kcal)", "438"),
+        ("Cocoa solids (4.5%),", "Protein (g)", "6.4"),
+        ("Emulsifier (Lecithin),", "Carbohydrate (g)", "47.4"),
+        ("Raising agent (500),", "Total Sugars (g)", "35.1"),
+        ("Salt, Flour treatment", "Added Sugars (g)", "28.9"),
+        ("agent (516), Flavours", "Total Fat (g)", "24.8"),
+    )
+
+    nutrition = find_nutrition(table)
+
+    assert nutrition
+    assert (nutrition.total_sugars, nutrition.added_sugars) == (35.1, 28.9)
+
+
 def test_knows_that_a_drink_is_measured_in_ml():
     table = make_table(
         ("Nutrition", "Per 100 ml"),

@@ -5,9 +5,13 @@ from app.pipeline.table import Pieces, Table, read_pieces
 from tests.helpers import make_line, make_paragraph, make_table
 
 
+def is_known(text: str) -> bool:
+    return text in ("Protein", "Sugars", "Total Sugars", "Fat", "Saturated Fat")
+
+
 def read(*lines: OcrLine) -> dict[str, list[str]]:
     """Return the text of all names, numbers and headings."""
-    pieces = read_pieces(lines)
+    pieces = read_pieces(lines, is_known)
     return {
         kind: [f"{piece.text} {piece.unit}".strip() for piece in found]
         for kind, found in zip(Pieces._fields, pieces, strict=True)
@@ -15,7 +19,7 @@ def read(*lines: OcrLine) -> dict[str, list[str]]:
 
 
 def read_rows(lines: list[OcrLine]) -> dict[str, list[str]]:
-    pieces = read_pieces(lines)
+    pieces = read_pieces(lines, is_known)
     table = Table(pieces.names, pieces.numbers)
     return {
         name.text: [number.text for number in row]
@@ -57,15 +61,25 @@ def test_cuts_a_line_into_names_and_numbers(text, names, numbers):
     ],
 )
 def test_finds_the_heading(text, units):
-    headings = read_pieces([make_line(text)]).headings
+    headings = read_pieces([make_line(text)], is_known).headings
 
     assert [heading.unit for heading in headings] == units
 
 
-def test_joins_a_name_that_was_read_in_two_pieces():
-    lines = make_line("Total", 0, 0, 90), make_line("Sugars", 100, 0, 110)
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [("Total", "Sugars"), ("Saturated", "Fat"), ("Dietary", "Fibre")],
+)
+def test_joins_a_name_that_was_read_in_two_pieces(first, second):
+    lines = make_line(first, 0, 0, 90), make_line(second, 100, 0, 110)
 
-    assert read(*lines)["names"] == ["Total Sugars"]
+    assert read(*lines)["names"] == [f"{first} {second}"]
+
+
+def test_does_not_join_the_ingredient_list_to_a_name_in_the_table():
+    lines = make_line("Cocoa", 0, 0, 90), make_line("Protein", 100, 0, 110)
+
+    assert read(*lines)["names"] == ["Cocoa", "Protein"]
 
 
 @pytest.mark.parametrize("lean", [-0.3, -0.1, 0, 0.1, 0.3])
@@ -118,7 +132,7 @@ def test_a_column_is_found_even_if_a_number_is_missing():
         ("Protein", "0.9", ""),
         ("Fat", "4.6", "30.9"),
     )
-    pieces = read_pieces([line for line in lines if line.text])
+    pieces = read_pieces([line for line in lines if line.text], is_known)
     table = Table(pieces.names, pieces.numbers)
 
     column = table.find_column(pieces.headings[0])

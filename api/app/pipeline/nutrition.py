@@ -69,6 +69,7 @@ NAMES = {
     "totaldietaryfibre": Nutrient.FIBRE,
     "fibre": Nutrient.FIBRE,
 }
+OTHER_FAT = re.compile(r"\b(?:satur|unsatur|mono|poly|trans)\w*\W+fat", re.IGNORECASE)
 MIN_LIKENESS = 80  # In percent.
 FILLERS = re.compile(r"^.{0,2}o?fwhi?c?[hn]|s$")  # "of which", also misread.
 UNIT_IN_NAME = re.compile(r"\s\W*\w?m?g\w?\W*$|\(.*")
@@ -133,7 +134,12 @@ def explain_failure(lines: list[OcrLine]) -> str:
 
 def find_pieces(lines: list[OcrLine]) -> Pieces:
     clear = [line for line in lines if line.confidence >= MIN_CONFIDENCE]
-    return read_pieces(turn_upright(clear))
+    return read_pieces(turn_upright(clear), is_known)
+
+
+def is_known(text: str) -> bool:
+    """Whether this is a name in a nutrition table, also if we don't need its row."""
+    return find_nutrient(text) is not None or OTHER_FAT.search(text) is not None
 
 
 def find_nutrient(text: str) -> Nutrient | None:

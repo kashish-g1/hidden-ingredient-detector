@@ -6,7 +6,7 @@ number to a name, and use these pairs to make a better guess.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import NamedTuple
 
 import numpy as np
@@ -72,13 +72,13 @@ class Pieces(NamedTuple):
     headings: list[Piece]
 
 
-def read_pieces(lines: Iterable[OcrLine]) -> Pieces:
+def read_pieces(lines: Iterable[OcrLine], is_known: Callable[[str], bool]) -> Pieces:
     """Find the names, the numbers and the headings "100 g" in all lines."""
     pieces = Pieces([], [], [])
     for number, line in enumerate(lines):
         for everything, found in zip(pieces, split_line(line, number), strict=True):
             everything += found
-    names = join_names(pieces.names)
+    names = join_names(pieces.names, is_known)
     weights = [name for name in names if WEIGHT.search(name.text)]
     headings = [
         heading
@@ -130,8 +130,12 @@ def split_line(line: OcrLine, number: int) -> Pieces:
     return pieces
 
 
-def join_names(names: list[Piece]) -> list[Piece]:
-    """Put names back together that the reader found in pieces."""
+def join_names(names: list[Piece], is_known: Callable[[str], bool]) -> list[Piece]:
+    """Put names back together that the reader found in pieces.
+
+    The end of the ingredient list can be right next to a name in the table. We see
+    that because the name makes sense on its own, but not together with the list.
+    """
     joined: list[Piece] = []
     for name in sorted(names, key=lambda name: name.left[0]):
         for i, before in enumerate(joined):
@@ -139,8 +143,9 @@ def join_names(names: list[Piece]) -> list[Piece]:
             gap = name.left[0] - before.right[0]
             shift = abs(name.left[1] - before.right[1])
             is_next = -height < gap < height * MAX_GAP_IN_NAME and shift < height / 2
-            if is_next and name.line != before.line:
-                text = f"{before.text} {name.text}"
+            text = f"{before.text} {name.text}"
+            makes_sense = is_known(text) or not is_known(name.text)
+            if is_next and name.line != before.line and makes_sense:
                 joined[i] = before._replace(text=text, right=name.right, line=name.line)
                 break
         else:
