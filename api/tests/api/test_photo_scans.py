@@ -8,7 +8,7 @@ from app.main import app
 from app.pipeline.ocr import OcrLine
 from app.pipeline.run import BUSY, BusyError
 from app.routes import scans
-from app.routes.scans import get_ocr
+from app.routes.dependencies import get_ocr
 
 
 class FakeOcr:
