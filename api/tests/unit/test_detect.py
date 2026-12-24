@@ -173,6 +173,14 @@ def test_sugar_in_a_colour_or_flavouring_is_too_little_to_count(label):
     assert detect(label) == []
 
 
+def test_a_colour_after_the_brackets_does_not_hide_the_sugar_in_them():
+    # The comma after the brackets was hard to read.
+    [match] = detect("choco chips (cocoa, sugar) natural colours")
+
+    assert match.label_text == "sugar"
+    assert match.position == 1
+
+
 def test_flavoured_food_is_still_checked():
     [match] = detect("honey flavoured coating (sugar, oil)")
 

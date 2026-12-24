@@ -125,7 +125,7 @@ class SugarDetector:
         ]
         if any(match.is_all_sugar for match in matches):
             return matches  # Its brackets only say what this sugar is made of.
-        if TINY_AMOUNT.search(normalize_name(ingredient.name)):
+        if TINY_AMOUNT.search(normalize_name(ingredient.words_before_brackets)):
             return matches
 
         for child in ingredient.children:
