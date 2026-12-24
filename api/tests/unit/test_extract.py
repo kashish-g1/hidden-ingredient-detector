@@ -40,6 +40,8 @@ def test_heading_is_found_despite_reading_mistakes(heading):
         "Nutritional Information",
         "Allergen advice: see bold",
         "CONTAINS WHEAT AND SOY",
+        "CONTAINS OATS, BARLEY AND MILK",
+        "Contains: Hazelnuts",
         "Contains no milk",
         "May contain nuts",
         "Made in a factory that also handles nuts",

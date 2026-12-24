@@ -4,6 +4,8 @@ import pytest
 
 from app.dictionary import load_allergens
 from app.pipeline.allergens import Allergens, build_allergen_finder
+from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.ocr import OcrLine
 from app.pipeline.separate import parse_ingredients
 
 DICTIONARY_DIR = Path(__file__).parents[3] / "dictionary"
@@ -189,3 +191,11 @@ def test_a_sure_allergen_is_not_a_maybe_too():
 
     assert [item.name for item in result.contains] == ["milk"]
     assert result.may_contain == []
+
+
+@pytest.mark.parametrize("entry", entries, ids=lambda entry: entry.name)
+def test_a_warning_never_becomes_part_of_the_list(entry):
+    label = f"Ingredients: rice, sugar.\nCONTAINS {entry.name.upper()}."
+    lines = [OcrLine(text=line, confidence=1, box=[]) for line in label.split("\n")]
+
+    assert extract_ingredient_text(lines).text == "rice, sugar."

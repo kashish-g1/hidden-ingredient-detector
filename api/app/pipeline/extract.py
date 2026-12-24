@@ -32,8 +32,10 @@ ALLERGEN_WARNING = rf"""
     | \bmay\s+(?:also\s+)?contains?\b
     | \bdoes\s+not\s+contain\b
     | (?: ^ | (?<=[.)\]}}]) | (?<=[.)\]}}]\s) ) contains?\s*:?\s*
-      (?:no|traces?|wheat|gluten|cereals?|milk|soya?|tree|nuts?|peanuts?|almonds?
-        |cashews?|eggs?|fish|sulphites?)\b
+      (?:no|traces?|cereals?|gluten|wheat|oats?|barley|rye|milk|dairy|lactose|eggs?
+        |fish|shellfish|crustaceans?|soya?|soya?beans?|\w*nuts?|(?:tree|pine)\s+nuts?
+        |almonds?|cashews?|pistachios?|pecans?|macadamia|brazil|sesame|mustard
+        |sulphites?)\b
     | {SHARED_FACTORY}
 """
 
