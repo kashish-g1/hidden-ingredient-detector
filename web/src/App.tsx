@@ -4,6 +4,7 @@ import { type ScanResult, scanPhoto } from './api/scans'
 import Recents from './components/Recents'
 import ResultScreen from './components/ResultScreen'
 import StartScreen from './components/StartScreen'
+import { loadExampleLabel } from './example'
 import {
   type RecentScan,
   clearRecents,
@@ -47,7 +48,7 @@ export default function App() {
     setOpened({ scan, photo })
   }
 
-  function handlePhoto(photo: File) {
+  function handlePhoto(photo: File | Promise<File>) {
     startPosition.current = 0
     upload(photo)
   }
@@ -100,6 +101,7 @@ export default function App() {
         )
       }
       onPick={handlePhoto}
+      onTryExample={() => handlePhoto(loadExampleLabel())}
       onCancel={cancel}
     />
   )

@@ -9,7 +9,17 @@ const photo = new File(['a label'], 'label.jpg', { type: 'image/jpeg' })
 const smallPhoto = new File(['small'], 'label.jpg', { type: 'image/jpeg' })
 
 // The pretend browser can't resize photos. photo.test.ts tests that part.
-vi.mock('./photo', () => ({ shrinkPhoto: async () => smallPhoto }))
+vi.mock('./photo', () => ({
+  shrinkPhoto: async (file: File) => (file === photo ? smallPhoto : file),
+}))
+
+const claim = {
+  topic: 'maida',
+  quote: 'No maida',
+  is_left_out: true,
+  verdict: 'fits',
+  findings: [],
+}
 
 const result: ScanResult = {
   summary: { sugars: ['honey'], possible_sugars: [], worth_checking: [] },
@@ -119,6 +129,27 @@ test('reads a photo that is dropped on the page', async () => {
   await screen.findByRole('heading', { name: 'High in sugar' })
 })
 
+test('has an example packet for people without one', async () => {
+  fakeFetch
+    .mockResolvedValueOnce(new Response('the back of the packet'))
+    .mockResolvedValueOnce(Response.json(result))
+    .mockResolvedValueOnce(new Response('the front of the packet'))
+    .mockResolvedValueOnce(Response.json({ claims: [claim] }))
+  render(<App />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Example' }))
+  await screen.findByRole('heading', { name: 'High in sugar' })
+  await userEvent.click(screen.getByText('Use the example’s front'))
+  await screen.findByRole('heading', { name: '“No maida”' })
+
+  expect(fakeFetch.mock.calls.slice(-4).map(([address]) => address)).toEqual([
+    expect.stringContaining('example-label'),
+    '/api/v1/scans',
+    expect.stringContaining('example-front'),
+    '/api/v1/claims',
+  ])
+})
+
 test("shows the API's own message when it refuses a photo", async () => {
   fakeFetch.mockResolvedValue(
     Response.json({ detail: 'This photo is too small.' }, { status: 422 }),
@@ -214,13 +245,6 @@ test('asks once more before it clears the list', async () => {
 })
 
 test('remembers the claims of the front too', async () => {
-  const claim = {
-    topic: 'maida',
-    quote: 'No maida',
-    is_left_out: true,
-    verdict: 'fits',
-    findings: [],
-  }
   saveRecent(result)
   fakeFetch.mockResolvedValue(Response.json({ claims: [claim] }))
   render(<App />)

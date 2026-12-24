@@ -1,5 +1,6 @@
 import { type DragEvent, type ReactNode, useRef } from 'react'
 import cube from '../assets/sugar-cube.webp'
+import Header from './Header'
 import PhotoButtons from './PhotoButtons'
 import Waiting from './Waiting'
 
@@ -8,6 +9,7 @@ type Props = {
   problem?: string
   recents?: ReactNode
   onPick: (photo: File) => void
+  onTryExample: () => void
   onCancel: () => void
 }
 
@@ -17,6 +19,7 @@ export default function StartScreen({
   problem,
   recents,
   onPick,
+  onTryExample,
   onCancel,
 }: Props) {
   const recentsRef = useRef<HTMLDivElement>(null)
@@ -34,27 +37,29 @@ export default function StartScreen({
       className="bg-home text-ink"
     >
       <div className="relative flex min-h-dvh flex-col">
-        <header className="relative flex min-h-11 items-center justify-between px-6 pt-2.5 font-medium sm:text-lg landscape:px-12 landscape:pt-5">
-          <p>Hidden Ingredient Detector</p>
-          {isReading && (
+        <Header>
+          {isReading ? (
+            <button type="button" onClick={onCancel}>
+              Cancel
+            </button>
+          ) : (
             <button
               type="button"
-              onClick={onCancel}
-              className="min-h-11 cursor-pointer hover:opacity-80"
+              onClick={onTryExample}
+              className={recents ? 'max-sm:hidden' : ''}
             >
-              Cancel
+              Example
             </button>
           )}
           {!isReading && recents && (
             <button
               type="button"
               onClick={() => recentsRef.current?.scrollIntoView()}
-              className="min-h-11 cursor-pointer hover:opacity-80"
             >
               Recents
             </button>
           )}
-        </header>
+        </Header>
         <img
           src={cube}
           alt=""

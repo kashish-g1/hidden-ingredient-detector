@@ -2,6 +2,18 @@ const NO_CONNECTION =
   "We couldn't reach the server. Are you connected to the internet?"
 const UNKNOWN_PROBLEM = 'Something went wrong on our side.'
 
+/** Ask the server for something. Problems are explained in plain words. */
+export async function request(
+  address: string,
+  options?: RequestInit,
+): Promise<Response> {
+  const response = await fetch(address, options).catch(() => {
+    throw new Error(NO_CONNECTION)
+  })
+  if (!response.ok) throw new Error(await readErrorMessage(response))
+  return response
+}
+
 /** Send a form to the API. Aborting the signal cancels the request. */
 export async function postForm<Answer>(
   address: string,
@@ -11,16 +23,7 @@ export async function postForm<Answer>(
   const body = new FormData()
   for (const [name, value] of Object.entries(fields)) body.append(name, value)
 
-  const response = await fetch(address, {
-    method: 'POST',
-    body,
-    signal,
-  }).catch(() => {
-    throw new Error(NO_CONNECTION)
-  })
-  if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
-  }
+  const response = await request(address, { method: 'POST', body, signal })
   return response.json()
 }
 

@@ -1,5 +1,6 @@
 import { type Claim, checkClaims } from '../api/claims'
 import { describeClaimShortly, quoteClaim } from '../claim'
+import { loadExampleFront } from '../example'
 import { usePhotoUpload } from '../usePhotoUpload'
 import ClaimAnswer, { Rule } from './ClaimAnswer'
 import Fold from './Fold'
@@ -10,11 +11,17 @@ import Waiting from './Waiting'
 type Props = {
   ingredients: string // The list that the front is compared with.
   claims?: Claim[]
+  isExample?: boolean
   onClaims: (claims: Claim[]) => void
 }
 
 /** Compares what the front of the packet promises with the ingredient list. */
-export default function ClaimCheck({ ingredients, claims, onClaims }: Props) {
+export default function ClaimCheck({
+  ingredients,
+  claims,
+  isExample = false,
+  onClaims,
+}: Props) {
   const { isLoading, problem, upload, cancel } = usePhotoUpload(
     (photo, signal) => checkClaims(photo, ingredients, signal),
     (newClaims) => onClaims(newClaims),
@@ -43,7 +50,17 @@ export default function ClaimCheck({ ingredients, claims, onClaims }: Props) {
                 <p role={problem && 'alert'} className="max-w-md text-lg md:text-xl">
                   {text}
                 </p>
-                <PhotoButtons subject="front" onPick={upload} isOnBlack />
+                {isExample ? (
+                  <button
+                    type="button"
+                    onClick={() => upload(loadExampleFront())}
+                    className="min-h-14 cursor-pointer rounded-full bg-white px-8 text-lg font-medium text-ink hover:opacity-80 sm:w-fit"
+                  >
+                    Use the example’s front
+                  </button>
+                ) : (
+                  <PhotoButtons subject="front" onPick={upload} isOnBlack />
+                )}
               </>
             )}
             {isLoading && (
