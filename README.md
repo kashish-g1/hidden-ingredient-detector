@@ -46,12 +46,12 @@ Packets are round, shiny and photographed by hand, so the app is measured on rea
 
 ### The ingredient list
 
-There are 50 photos of Indian packets, picked at random from Open Food Facts. Six of them show no complete ingredient list in English. Of the others, 23 are for practice: what goes wrong there gets fixed. The other 21 are only for measuring, so nothing is made to fit them.
+There are 50 photos of Indian packets, picked at random from Open Food Facts. Six of them show no complete ingredient list in English. Of the others, 24 are for practice: what goes wrong there gets fixed. The other 20 are only for measuring, so nothing is made to fit them. They were 21, until one of them helped to find a bug and became a practice photo.
 
-On those 21 photos, the app
+On those 20 photos, the app
 
-- found 25 of the 26 sugars,
-- gave 20 of the 21 labels the rating that their exact text gets,
+- found 24 of the 25 sugars,
+- gave 19 of the 20 labels the rating that their exact text gets,
 - read half of the lists at least 99% right, and
 - asked for a better photo of 2. Four of its five wrong answers are on those two.
 
@@ -59,7 +59,7 @@ The hard part is bent text. Text readers expect straight lines, but on a can or 
 
 ![A curved ingredient list with an outline around every line, and the same lines pulled straight](docs/bent-lines.webp)
 
-Together with a second, closer look at the text, this got more out of the 21 photos: the app now accepts 19 of them instead of 15, and the typical list went from 90% to 99% right. The number of sugars it found stayed the same.
+Together with a second, closer look at the text, this made the biggest difference. Measured on 21 photos, the app accepted 19 instead of 15, and the typical list went from 90% to 99% right. The number of sugars it found stayed the same.
 
 The texts to compare with are in [`eval/labels.yaml`](eval/labels.yaml). To measure it yourself:
 
