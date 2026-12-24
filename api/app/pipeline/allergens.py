@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.dictionary import AllergenDictionary, AllergenEntry, load_allergens
 from app.pipeline.detect import TINY_AMOUNT
-from app.pipeline.extract import FLAGS, NEXT_SECTION, SHARED_FACTORY
+from app.pipeline.extract import FLAGS, MAY_CONTAIN, NEXT_SECTION, SHARED_FACTORY
 from app.pipeline.names import Finding, make_pattern, search, simplify_name
 from app.pipeline.separate import Ingredient
 
@@ -17,7 +17,7 @@ MAX_WARNING = 200  # In letters. After that, the packet is about something else.
 MARKERS = re.compile(
     rf"""
     (?P<traces>
-        \bmay\s+(?:also\s+)?contains?\b
+        {MAY_CONTAIN}
       | \btraces?\b
       | \balso\s+(?:processes|handles|packs|makes)\b
       | {SHARED_FACTORY}
@@ -39,7 +39,7 @@ MARKERS = re.compile(
     """,
     FLAGS,
 )
-MAY_CONTAIN = re.compile(r"\bmay contain\b|\btraces?\b")
+TRACES = re.compile(rf"{MAY_CONTAIN}|\btraces?\b")
 OIL = re.compile(r"\boils?\b")
 
 
@@ -98,7 +98,7 @@ class AllergenNames:
         """Almost nothing of a food is left in its flavour or its refined oil."""
         for name in [finding.name, finding.inside or ""]:
             words = simplify_name(name).split(" in ")[0]  # "Nuts roasted in oil".
-            if TINY_AMOUNT.search(words) or MAY_CONTAIN.search(words):
+            if TINY_AMOUNT.search(words) or TRACES.search(words):
                 return True
             if OIL.search(words) and not self.with_oil:
                 return True

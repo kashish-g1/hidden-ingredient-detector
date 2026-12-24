@@ -34,10 +34,13 @@ SHARED_FACTORY = r"""
     \s+(?:a|an|the|shared|equipment)\b
 """
 
+# The reader sometimes cuts off the start of "May", or finds it as "May y contain".
+MAY_CONTAIN = r"\bm?a?y\s+(?:also\s+)?contains?\b"
+
 # What the packet says about allergens comes after the list too.
 ALLERGEN_WARNING = rf"""
       \ballerg(?:ens?|y)\b
-    | \bmay\s+(?:also\s+)?contains?\b
+    | {MAY_CONTAIN}
     | \bdoes\s+not\s+contain\b
     | (?: ^ | (?<=[.)\]}}]) | (?<=[.)\]}}]\s) ) contains?\s*:?\s*
       (?:no|traces?|cereals?|gluten|wheat|oats?|barley|rye|milk|dairy|lactose|eggs?

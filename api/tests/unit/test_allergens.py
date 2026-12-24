@@ -141,6 +141,7 @@ def test_warnings_can_be_written_in_many_ways(warning):
     "warning",
     [
         "May contain egg and mustard",
+        "May y contain egg and mustard",  # Read in two pieces.
         "Contains traces of egg and mustard",
         "Made in a factory that handles products which contain egg and mustard.",
         "PACKED ON EQUIPMENT THAT ALSO PROCESSES EGG, MUSTARD",
