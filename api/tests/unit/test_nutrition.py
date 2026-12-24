@@ -182,6 +182,19 @@ def test_a_heading_does_not_count_for_the_table_below_it():
     assert find_nutrition(table) is None
 
 
+def test_does_not_guess_between_several_products():
+    table = make_table(
+        ("", "Mango, per 100 g", "Lemon, per 100 g"),
+        ("Energy (kcal)", "539", "419"),
+        ("Protein (g)", "6.3", "6.3"),
+        ("Carbohydrate (g)", "57.5", "27.5"),
+        ("Total sugars (g)", "56.3", "26.3"),
+        ("Total fat (g)", "30.9", "30.9"),
+    )
+
+    assert find_nutrition(table) is None
+
+
 def test_corrects_a_g_that_was_read_as_9_everywhere():
     table = make_table(
         ("Nutrition facts", "Per 1009"),

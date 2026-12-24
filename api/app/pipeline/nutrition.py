@@ -78,7 +78,7 @@ MIN_ROWS = 3
 MIN_REPEATED = 4  # One or two names can come again in the same table, or in a text.
 
 # All distances are compared with the height of the text.
-MIN_HEIGHT = 0.5  # A smaller number is only a part of one, such as the 5 of 7.5.
+MIN_HEIGHT = 0.6  # A smaller number is only a part of one, such as the 5 of 7.5.
 MIN_GAP_ABOVE_HEADING = 2  # In a photo that leans, the heading can seem lower.
 MAX_GAP_BELOW_HEADING = 6
 MAX_GAP_BETWEEN_ROWS = 10
@@ -202,11 +202,29 @@ def read_table(known: Known, pieces: Pieces, end: float) -> Nutrition | None:
     ]
     table = Table(names, numbers)
 
-    # Without a heading, we don't know what the numbers are for.
-    heading = find_heading(pieces.headings, table, places[0], end)
-    if not heading:
-        return None
+    # Without a heading, we don't know what the numbers are for. A packet with
+    # several products has a column for each, and we don't know which one is meant.
+    headings = find_headings(pieces.headings, table, places[0], end)
+    answers = [read_column(known, table, heading) for heading in headings]
+    found = [nutrition for nutrition in answers if nutrition]
+    is_sure = len({nutrition.total_sugars for nutrition in found}) == 1
+    return found[0] if is_sure else None
 
+
+def find_headings(
+    headings: list[Piece], table: Table, first: Piece, end: float
+) -> list[Piece]:
+    """Return every "100 g" in the row right above the table, the closest one first."""
+    above = []
+    for heading in headings:
+        gap = (table.follow(first, heading.x) - heading.y) / first.height
+        if heading.y > end and -1 < gap < MAX_GAP_BELOW_HEADING:
+            above.append((gap, heading))
+    above.sort()
+    return [heading for gap, heading in above if gap < above[0][0] + 1]
+
+
+def read_column(known: Known, table: Table, heading: Piece) -> Nutrition | None:
     for rows in choose_numbers(known, table, heading):
         rows = drop_misread_units(rows)
         if fits_together(rows):
@@ -216,19 +234,6 @@ def read_table(known: Known, pieces: Pieces, end: float) -> Nutrition | None:
                 unit="ml" if heading.unit == "ml" else "g",
             )
     return None
-
-
-def find_heading(
-    headings: list[Piece], table: Table, first: Piece, end: float
-) -> Piece | None:
-    """Return the heading "100 g" that is closest above the first row."""
-    gaps = [
-        ((table.follow(first, heading.x) - heading.y) / first.height, heading)
-        for heading in headings
-        if heading.y > end
-    ]
-    above = [(gap, h) for gap, h in gaps if -1 < gap < MAX_GAP_BELOW_HEADING]
-    return min(above)[1] if above else None
 
 
 def choose_numbers(known: Known, table: Table, heading: Piece) -> list[Rows]:
