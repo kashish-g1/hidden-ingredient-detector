@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.dictionary import Category, load_dictionary, load_guards
+from app.dictionary import Category, load_claims, load_dictionary, load_guards
 
 PROJECT_ROOT = Path(__file__).parents[3]
 
@@ -77,3 +77,45 @@ def test_empty_guard_list_is_rejected(tmp_path):
 
     with pytest.raises(ValidationError, match="phrases"):
         load_guards(path)
+
+
+def write_claims(folder: Path, topic: str) -> Path:
+    path = folder / "claims.yaml"
+    rule = "{text: Print how much., source: a link}"
+    lines = [
+        'version: "test"',
+        f"shown_off_rule: {rule}",
+        f"hundred_percent_rule: {rule}",
+        "left_out: [{name: maida}]",
+        f"shown_off: [{topic}]",
+    ]
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def test_real_claims_load():
+    claims = load_claims(PROJECT_ROOT / "dictionary" / "claims.yaml")
+
+    assert "palm oil" in [topic.name for topic in claims.left_out]
+    assert "honey" in [topic.name for topic in claims.shown_off]
+
+
+def test_claims_with_a_repeated_name_are_rejected(tmp_path):
+    path = write_claims(tmp_path, "{name: flour, names: [Maida]}")
+
+    with pytest.raises(ValidationError, match="listed twice"):
+        load_claims(path)
+
+
+def test_claims_with_an_unknown_topic_are_rejected(tmp_path):
+    path = write_claims(tmp_path, "{name: oats, instead: mayda}")
+
+    with pytest.raises(ValidationError, match="unknown topics"):
+        load_claims(path)
+
+
+def test_doubtful_names_need_a_reason(tmp_path):
+    path = write_claims(tmp_path, "{name: ghee, maybe: [vegetable fat]}")
+
+    with pytest.raises(ValidationError, match="can be in doubt"):
+        load_claims(path)
