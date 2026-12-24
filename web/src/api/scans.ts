@@ -38,6 +38,7 @@ export type ScanResult = {
   rating: Rating | null
   matches: SugarMatch[]
   ingredients: Ingredient[]
+  text: string // The ingredient list as we read it.
   warnings: string[]
 }
 

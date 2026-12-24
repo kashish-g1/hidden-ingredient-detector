@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
+import type { Claim } from '../api/claims'
 import type { ScanResult } from '../api/scans'
 import cube from '../assets/sugar-cube.webp'
 import { type Verdict, describeResult } from '../result'
+import ClaimCheck from './ClaimCheck'
 import CubePicture from './CubePicture'
 import Details from './Details'
 import SugarList from './SugarList'
@@ -16,12 +18,20 @@ const COLORS: Record<Verdict['tone'], string> = {
 
 type Props = {
   result: ScanResult
+  claims?: Claim[]
   photo?: File
+  onClaims: (claims: Claim[]) => void
   onRestart: () => void
 }
 
 /** The answer first, then the sugars one by one, then the background. */
-export default function ResultScreen({ result, photo, onRestart }: Props) {
+export default function ResultScreen({
+  result,
+  claims,
+  photo,
+  onClaims,
+  onRestart,
+}: Props) {
   const { tone, heading, detail, cubes } = describeResult(result)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -61,6 +71,13 @@ export default function ResultScreen({ result, photo, onRestart }: Props) {
       </div>
 
       <SugarList result={result} />
+      {result.warnings.length === 0 && (
+        <ClaimCheck
+          ingredients={result.text}
+          claims={claims}
+          onClaims={onClaims}
+        />
+      )}
       <Details result={result} photo={photo} />
 
       <div className="relative flex h-98 items-end overflow-hidden bg-home px-6 pb-7 landscape:px-12 landscape:pb-14">

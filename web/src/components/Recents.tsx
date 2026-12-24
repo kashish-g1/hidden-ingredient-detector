@@ -6,7 +6,7 @@ import { describeShortly, nameProduct } from '../result'
 
 type Props = {
   recents: RecentScan[]
-  onOpen: (result: ScanResult) => void
+  onOpen: (scan: RecentScan) => void
   onClear: () => void
 }
 
@@ -21,19 +21,19 @@ export default function Recents({ recents, onOpen, onClear }: Props) {
         <ClearButton onClear={onClear} />
       </div>
       <ul className="border-b border-ink/20">
-        {recents.map(({ date, result }) => (
-          <li key={date} className="border-t border-ink/20">
+        {recents.map((scan) => (
+          <li key={scan.date} className="border-t border-ink/20">
             <button
               type="button"
-              onClick={() => onOpen(result)}
+              onClick={() => onOpen(scan)}
               className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4.5 text-left hover:opacity-80 md:min-h-23 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem] lg:grid-cols-[3fr_2fr_7rem] md:gap-x-8 md:text-lg"
             >
               <span className="col-span-2 line-clamp-2 text-[1.375rem] leading-tight font-medium tracking-tight wrap-break-word md:col-span-1 md:text-3xl">
-                {nameProduct(result)}
+                {nameProduct(scan.result)}
               </span>
-              <Amount result={result} />
+              <Amount result={scan.result} />
               <span className="text-right text-ink/70">
-                {describeDay(new Date(date))}
+                {describeDay(new Date(scan.date))}
               </span>
             </button>
           </li>

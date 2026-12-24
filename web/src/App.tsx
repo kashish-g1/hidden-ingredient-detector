@@ -1,12 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { Claim } from './api/claims'
 import { type ScanResult, scanPhoto } from './api/scans'
 import Recents from './components/Recents'
 import ResultScreen from './components/ResultScreen'
 import StartScreen from './components/StartScreen'
-import { clearRecents, loadRecents, saveRecent } from './recents'
+import {
+  type RecentScan,
+  clearRecents,
+  loadRecents,
+  saveRecent,
+} from './recents'
 import { usePhotoUpload } from './usePhotoUpload'
 
-type Opened = { result: ScanResult; photo?: File }
+type Opened = { scan: RecentScan; photo?: File }
 
 export default function App() {
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -36,9 +42,9 @@ export default function App() {
     setOpened(null)
   }
 
-  function open(result: ScanResult, photo?: File) {
+  function open(scan: RecentScan, photo?: File) {
     history.pushState(null, '')
-    setOpened({ result, photo })
+    setOpened({ scan, photo })
   }
 
   function handlePhoto(photo: File) {
@@ -47,13 +53,20 @@ export default function App() {
   }
 
   function handleResult(result: ScanResult, photo: File) {
-    setRecents(saveRecent(result))
-    open(result, photo)
+    const newRecents = saveRecent(result)
+    setRecents(newRecents)
+    open(newRecents[0], photo)
   }
 
-  function handleOpenRecent(result: ScanResult) {
+  function handleClaims({ scan, photo }: Opened, claims: Claim[]) {
+    const newRecents = saveRecent(scan.result, claims)
+    setRecents(newRecents)
+    setOpened({ scan: newRecents[0], photo })
+  }
+
+  function handleOpenRecent(scan: RecentScan) {
     startPosition.current = window.scrollY
-    open(result)
+    open(scan)
   }
 
   function handleRestart() {
@@ -64,8 +77,10 @@ export default function App() {
   if (opened) {
     return (
       <ResultScreen
-        result={opened.result}
+        result={opened.scan.result}
+        claims={opened.scan.claims}
         photo={opened.photo}
+        onClaims={(claims) => handleClaims(opened, claims)}
         onRestart={handleRestart}
       />
     )
