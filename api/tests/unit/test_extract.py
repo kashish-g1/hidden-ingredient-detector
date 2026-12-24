@@ -128,3 +128,33 @@ def test_unclear_lines_are_counted_only_inside_the_list():
 
     assert result.text == "Flour, suger,\nsalt"
     assert result.unclear_lines == 3
+
+
+def test_a_row_that_was_cut_in_two_is_unclear():
+    # A reflection hides the end of "glucose". The rest of that row was read as
+    # another column.
+    rows = [
+        Row([make_line("Ingredients: flour, palm oil,", top=0)]),
+        Row([make_line("liquid glu", top=50, width=150)]),
+        Row([make_line("milk solids, salt.", top=100)]),
+        Row([make_line("Best before: see front", top=150)]),
+        Row([make_line("maltodextrin,", left=250, top=50, width=150)]),
+    ]
+
+    assert extract_ingredient_text(rows).unclear_lines == 1
+
+
+def test_text_next_to_the_list_or_the_heading_does_no_harm():
+    rows = [
+        Row([make_line("INGREDIENTS", top=0, width=150)]),
+        Row([make_line("Flour, palm oil, sugar,", top=50)]),
+        Row([make_line("milk solids, salt.", top=100)]),
+        Row([make_line("Best before: see front", top=150)]),
+        Row([make_line("New recipe!", left=250, top=0, width=150)]),
+        Row([make_line("Packed in Pune", left=450, top=50, width=200)]),
+    ]
+
+    result = extract_ingredient_text(rows)
+
+    assert result.text == "Flour, palm oil, sugar,\nmilk solids, salt."
+    assert result.unclear_lines == 0

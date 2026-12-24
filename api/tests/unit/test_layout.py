@@ -92,6 +92,37 @@ def test_a_column_next_to_the_list_comes_later():
     assert read(LIST + column) == [LIST_TEXT, "Marketed by\nExample Foods"]
 
 
+def test_a_reflection_in_a_list_does_not_make_two_columns():
+    left, right = make_line("sugar,", 0, 50, 120), make_line("solids,", 280, 50, 120)
+    lines = [LIST[0], left, right, make_line("salt, milk solids", 0, 100, 400)]
+
+    assert read(lines) == ["Wheat flour, palm oil,\nsugar, solids,\nsalt, milk solids"]
+
+
+def test_a_reflection_can_hide_words_of_the_first_row():
+    heading, flour = make_line("INGREDIENTS:", 0, 0, 130), make_line("flour,", 290, 0, 110)
+
+    [[first, _]] = arrange([heading, flour, make_line("sugar, salt", 0, 50)], LIST_GAP)
+
+    assert first.text == "INGREDIENTS: flour,"
+    assert not first.is_clear
+
+
+def test_a_column_beside_the_heading_stays_apart():
+    # The row below runs across the gap, but the ones above stop there too.
+    lines = [
+        make_line("Coated wafer", 0, 0, 110),
+        make_line("When laid flat, this", 200, 0, 200),
+        make_line("INGREDIENTS", 0, 50, 130),
+        make_line("covers a large area", 200, 50, 200),
+        make_line("Sugar, milk solids, cocoa solids", 0, 100, 400),
+    ]
+
+    texts = read(lines)
+
+    assert "Coated wafer\nINGREDIENTS\nSugar, milk solids, cocoa solids" in texts
+
+
 def test_a_list_goes_on_after_a_missing_row():
     lines = [LIST[0], LIST[2]]
 

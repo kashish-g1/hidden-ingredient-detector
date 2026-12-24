@@ -65,8 +65,20 @@ def find_list_start(text: str) -> int | None:
     return END_OF_HEADING.match(text, end).end()
 
 
-def count_unclear(rows: list[Row]) -> int:
-    return sum(not row.is_clear for row in rows)
+def count_unclear(rows: list[Row], everything: list[Row]) -> int:
+    """Count the rows of the list that can have mistakes, or miss some words.
+
+    A reflection can cut a row in two, and then the second half is somewhere else.
+    We notice that when two rows are beside each other, within the width of the list.
+    """
+    left = min((row.left for row in rows), default=0)
+    right = max((row.right for row in rows), default=0)
+    inside = [row for row in everything if left <= row.middle <= right]
+    return sum(
+        not row.is_clear
+        or any(row.is_beside(other) for other in inside if other is not row)
+        for row in rows
+    )
 
 
 def extract_ingredient_text(rows: list[Row]) -> IngredientText:
@@ -83,7 +95,7 @@ def extract_ingredient_text(rows: list[Row]) -> IngredientText:
                 text=ingredients,
                 rest=f"{text[:start]}\n{rest}",
                 heading_found=True,
-                unclear_lines=count_unclear(rows[first:last]),
+                unclear_lines=count_unclear(rows[first:last], everything=rows),
             )
     ingredients, rest = cut(text, WARNING)
     if not ingredients.strip():
@@ -92,7 +104,7 @@ def extract_ingredient_text(rows: list[Row]) -> IngredientText:
         text=ingredients.strip(),
         rest=rest,
         heading_found=False,
-        unclear_lines=count_unclear(rows),
+        unclear_lines=count_unclear(rows, everything=rows),
     )
 
 
