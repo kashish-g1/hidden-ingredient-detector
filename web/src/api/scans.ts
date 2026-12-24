@@ -1,21 +1,39 @@
+export type Concern = 'low' | 'medium' | 'high'
+
+/** The least and the most there can be of something, in percent. */
+export type Share = { low: number; high: number }
+
 export type Ingredient = {
-  position: number
-  raw: string // The words exactly as we read them on the label.
+  name: string
+  percent: number | null
+  children: Ingredient[]
 }
 
 export type SugarMatch = {
+  label_text: string // The words on the label.
   position: number
+  inside: string | null
+  method: 'exact' | 'phrase' | 'fuzzy' | 'ending'
   sugar: { name: string; reason: string }
+  share: Share | null
+  concern: Concern | null
 }
 
 export type Summary = {
-  message: string
   sugars: string[]
   possible_sugars: string[]
+  worth_checking: string[]
+}
+
+export type Rating = {
+  concern: Concern
+  share: Share | null
+  is_drink: boolean
 }
 
 export type ScanResult = {
   summary: Summary
+  rating: Rating | null
   matches: SugarMatch[]
   ingredients: Ingredient[]
   warnings: string[]

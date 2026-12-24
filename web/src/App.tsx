@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { type ScanResult, scanPhoto } from './api/scans'
-import IngredientList from './components/IngredientList'
+import ResultScreen from './components/ResultScreen'
 import StartScreen from './components/StartScreen'
 import { shrinkPhoto } from './photo'
 
@@ -14,6 +14,17 @@ export default function App() {
   const [scan, setScan] = useState<Scan>({ status: 'idle' })
   const [preview, setPreview] = useState<string>()
 
+  // The browser's Back button leaves the answer, not the whole app.
+  useEffect(() => {
+    const goToStart = () => setScan({ status: 'idle' })
+    window.addEventListener('popstate', goToStart)
+    return () => window.removeEventListener('popstate', goToStart)
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [scan.status])
+
   async function handlePhoto(photo: File) {
     const controller = new AbortController()
     if (preview) URL.revokeObjectURL(preview)
@@ -22,6 +33,7 @@ export default function App() {
     try {
       const smallPhoto = await shrinkPhoto(photo)
       const result = await scanPhoto(smallPhoto, controller.signal)
+      history.pushState(null, '')
       setScan({ status: 'done', result })
     } catch (error) {
       if (controller.signal.aborted) return // Cancelled, so nothing went wrong.
@@ -46,34 +58,10 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-5 text-ink">
-      <h1 className="text-lg font-medium">Hidden Ingredient Detector</h1>
-      <img
-        src={preview}
-        alt="The label you chose"
-        className="mt-6 max-h-80 rounded-lg border border-gray-200"
-      />
-      <div role="status" className="mt-6">
-        <p className="text-xl font-semibold">{scan.result.summary.message}</p>
-        {scan.result.warnings.map((warning) => (
-          <p
-            key={warning}
-            className="mt-3 rounded-lg bg-amber-50 p-4 text-amber-900"
-          >
-            {warning}
-          </p>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={() => setScan({ status: 'idle' })}
-        className="mt-3 min-h-11 cursor-pointer font-medium underline underline-offset-4"
-      >
-        Check another label
-      </button>
-
-      <h2 className="mt-8 text-lg font-semibold">What we read</h2>
-      <IngredientList result={scan.result} />
-    </main>
+    <ResultScreen
+      result={scan.result}
+      photo={preview}
+      onRestart={() => history.back()}
+    />
   )
 }

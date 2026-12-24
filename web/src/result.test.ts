@@ -1,0 +1,212 @@
+import { describe, expect, test } from 'vitest'
+import type { ScanResult, Share, SugarMatch } from './api/scans'
+import {
+  countCubes,
+  describeResult,
+  formatShare,
+  listSugars,
+  listWorthChecking,
+} from './result'
+
+function makeMatch(changes: Partial<SugarMatch> = {}): SugarMatch {
+  return {
+    label_text: 'Sugar',
+    position: 3,
+    inside: null,
+    method: 'exact',
+    sugar: { name: 'sugar', reason: 'Ordinary table sugar.' },
+    share: null,
+    concern: 'high',
+    ...changes,
+  }
+}
+
+function makeResult(changes: Partial<ScanResult> = {}): ScanResult {
+  return {
+    summary: { sugars: ['sugar'], possible_sugars: [], worth_checking: [] },
+    rating: { concern: 'high', share: null, is_drink: false },
+    matches: [makeMatch()],
+    ingredients: ['Oats', 'Nuts', 'Sugar'].map((name) => ({
+      name,
+      percent: null,
+      children: [],
+    })),
+    warnings: [],
+    ...changes,
+  }
+}
+
+describe('countCubes', () => {
+  test.each<[string, Share, string]>([
+    ['a small amount', { low: 1, high: 2 }, 'Less than one sugar cube'],
+    ['one cube', { low: 3, high: 6 }, 'About one sugar cube'],
+    ['a real label', { low: 14.8, high: 22.1 }, 'About five sugar cubes'],
+    ['a wide range', { low: 20, high: 40 }, 'Between 5 and 10 sugar cubes'],
+    ['pure sugar', { low: 100, high: 100 }, 'About 25 sugar cubes'],
+  ])('%s', (_, share, text) => {
+    expect(countCubes(share)?.text).toBe(text)
+  })
+
+  test('gives no number when the range says nothing', () => {
+    expect(countCubes({ low: 0.8, high: 74.3 })).toBeNull()
+    expect(countCubes(null)).toBeNull()
+  })
+})
+
+describe('describeResult', () => {
+  test('says how much sugar there is', () => {
+    const share = { low: 14.8, high: 22.1 }
+    const result = makeResult({
+      rating: { concern: 'high', share, is_drink: false },
+    })
+
+    expect(describeResult(result)).toEqual({
+      tone: 'high',
+      heading: 'High in sugar',
+      detail: 'About five sugar cubes in every 100 g.',
+      cubes: 5,
+    })
+  })
+
+  test('counts drinks in ml', () => {
+    const share = { low: 8, high: 12 }
+    const result = makeResult({
+      rating: { concern: 'high', share, is_drink: true },
+    })
+
+    expect(describeResult(result).detail).toContain('in every 100 ml')
+  })
+
+  test("says so when the packet doesn't print amounts", () => {
+    const { detail, cubes } = describeResult(makeResult())
+
+    expect(detail).toContain("doesn't say how much")
+    expect(detail).toContain('near the top of the list')
+    expect(cubes).toBe(1)
+  })
+
+  test('never rates a photo that was hard to read', () => {
+    const result = makeResult({ rating: null, warnings: ['Hard to read.'] })
+
+    expect(describeResult(result)).toMatchObject({
+      tone: 'unclear',
+      heading: 'At least one sugar',
+      detail: 'Hard to read.',
+    })
+  })
+
+  test('is only green when nothing at all was found', () => {
+    const summary = { sugars: [], possible_sugars: [], worth_checking: [] }
+    const nothing = makeResult({ summary, rating: null, matches: [] })
+    const dates = { ...summary, worth_checking: ['dates'] }
+    const something = makeResult({ summary: dates, rating: null, matches: [] })
+
+    expect(describeResult(nothing).tone).toBe('none')
+    expect(describeResult(something)).toMatchObject({
+      tone: 'unclear',
+      detail: 'Worth checking: dates.',
+    })
+  })
+})
+
+describe('listSugars', () => {
+  test("uses the label's own name and explains it", () => {
+    const glucose = makeMatch({
+      label_text: 'LIQUID GLUCOSE*',
+      sugar: { name: 'glucose syrup', reason: 'A sweet syrup.' },
+    })
+    const summary = {
+      sugars: ['glucose syrup'],
+      possible_sugars: [],
+      worth_checking: [],
+    }
+
+    const [row] = listSugars(makeResult({ summary, matches: [glucose] }))
+
+    expect(row.name).toBe('Liquid glucose')
+    expect(row.amount).toBe('Ingredient 3')
+    expect(row.text).toBe(
+      'Another name for glucose syrup. A sweet syrup. On the label: ingredient 3 of 3.',
+    )
+  })
+
+  test('says when it is only probably a sugar', () => {
+    const typo = makeMatch({ label_text: 'Sugsr', method: 'fuzzy' })
+    const summary = {
+      sugars: [],
+      possible_sugars: ['sugar'],
+      worth_checking: [],
+    }
+
+    const [row] = listSugars(makeResult({ summary, matches: [typo] }))
+
+    expect(row.name).toBe('Sugar')
+    expect(row.text).toContain('We read “Sugsr”, which is probably sugar.')
+  })
+
+  test('adds up a sugar that is on the label twice', () => {
+    const result = makeResult({
+      rating: {
+        concern: 'high',
+        share: { low: 12, high: 18 },
+        is_drink: false,
+      },
+      matches: [
+        makeMatch({ position: 2, share: { low: 10, high: 14 } }),
+        makeMatch({
+          position: 3,
+          inside: 'Chocolate',
+          share: { low: 2, high: 4 },
+        }),
+      ],
+    })
+
+    const rows = listSugars(result)
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0].amount).toBe('12 to 18%')
+    expect(rows[0].text).toContain('ingredients 2 and 3 of 3')
+  })
+
+  test('says which brackets a sugar is hidden in', () => {
+    const [row] = listSugars(
+      makeResult({ matches: [makeMatch({ inside: 'Chocolate' })] }),
+    )
+
+    expect(row.text).toContain('ingredient 3 of 3, inside “Chocolate”.')
+  })
+
+  test('gives no place when the photo was hard to read', () => {
+    const [row] = listSugars(makeResult({ rating: null, warnings: ['Blurry'] }))
+
+    expect(row.amount).toBe('')
+    expect(row.text).toBe('Ordinary table sugar.')
+  })
+})
+
+test('lists what is worth checking without an amount', () => {
+  const candied = makeMatch({
+    label_text: 'Candied Fruit and Nut',
+    method: 'phrase',
+    sugar: { name: 'candied fruit', reason: 'Fruit kept in sugar.' },
+    share: { low: 0, high: 24 },
+    concern: null,
+  })
+  const summary = {
+    sugars: [],
+    possible_sugars: [],
+    worth_checking: ['candied fruit'],
+  }
+
+  const [row] = listWorthChecking(makeResult({ summary, matches: [candied] }))
+
+  expect(row.name).toBe('Candied fruit')
+  expect(row.amount).toBe('Ingredient 3')
+  expect(row.text).toContain('Found in “Candied Fruit and Nut”.')
+})
+
+test('formats a share', () => {
+  expect(formatShare({ low: 10.7, high: 19 })).toBe('10.7 to 19%')
+  expect(formatShare({ low: 25, high: 25 })).toBe('25%')
+  expect(formatShare({ low: 14.8, high: 22.1 }, 0)).toBe('15 to 22%')
+})

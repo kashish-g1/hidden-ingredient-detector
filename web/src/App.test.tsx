@@ -11,19 +11,24 @@ const smallPhoto = new File(['small'], 'label.jpg', { type: 'image/jpeg' })
 vi.mock('./photo', () => ({ shrinkPhoto: async () => smallPhoto }))
 
 const result: ScanResult = {
-  summary: {
-    message: '1 sugar found.',
-    sugars: ['honey'],
-    possible_sugars: [],
-  },
+  summary: { sugars: ['honey'], possible_sugars: [], worth_checking: [] },
+  rating: { concern: 'high', share: null, is_drink: false },
   matches: [
-    { position: 2, sugar: { name: 'honey', reason: 'Mostly fructose.' } },
+    {
+      label_text: 'Honey',
+      position: 2,
+      inside: null,
+      method: 'exact',
+      sugar: { name: 'honey', reason: 'Mostly fructose.' },
+      share: null,
+      concern: 'high',
+    },
   ],
   ingredients: [
-    { position: 1, raw: 'Oats' },
-    { position: 2, raw: 'Honey' },
+    { name: 'Oats', percent: null, children: [] },
+    { name: 'Honey', percent: null, children: [] },
   ],
-  warnings: ['Some of the ingredient list was hard to read.'],
+  warnings: [],
 }
 
 // Stands in for the real API, so the tests never need it to be running.
@@ -33,6 +38,9 @@ vi.stubGlobal('fetch', fakeFetch)
 // The pretend browser can't show photos, so it gets a pretend address.
 URL.createObjectURL = () => 'blob:label'
 URL.revokeObjectURL = () => {}
+
+// It can't scroll either.
+window.scrollTo = () => {}
 
 afterEach(cleanup)
 
@@ -67,15 +75,13 @@ test('sends the smaller photo to the API', async () => {
   expect(body.get('photo')).toBe(smallPhoto)
 })
 
-test('shows the photo, the answer, any warnings and the ingredients', async () => {
+test('shows the answer and the photo', async () => {
   fakeFetch.mockResolvedValue(Response.json(result))
 
   await choosePhoto()
 
-  await screen.findByText('1 sugar found.')
-  screen.getByText('Some of the ingredient list was hard to read.')
+  await screen.findByRole('heading', { name: 'High in sugar' })
   screen.getByAltText('The label you chose')
-  expect(screen.getAllByRole('listitem')).toHaveLength(2)
 })
 
 test('hides the buttons while a photo is being read', async () => {
@@ -104,7 +110,7 @@ test('reads a photo that is dropped on the page', async () => {
 
   fireEvent.drop(screen.getByRole('main'), { dataTransfer: { files: [photo] } })
 
-  await screen.findByText('1 sugar found.')
+  await screen.findByRole('heading', { name: 'High in sugar' })
 })
 
 test("shows the API's own message when it refuses a photo", async () => {
@@ -144,7 +150,7 @@ test('lets people try again after a problem', async () => {
   await screen.findByRole('heading', { name: 'Please try again' })
   await uploadPhoto()
 
-  await screen.findByText('1 sugar found.')
+  await screen.findByRole('heading', { name: 'High in sugar' })
 })
 
 test('goes back to the start to check another label', async () => {
@@ -153,5 +159,15 @@ test('goes back to the start to check another label', async () => {
   await choosePhoto()
   await userEvent.click(await screen.findByText('Check another label'))
 
-  screen.getByRole('heading', { name: 'How much sugar is in it?' })
+  await screen.findByRole('heading', { name: 'How much sugar is in it?' })
+})
+
+test("the browser's Back button goes back to the start too", async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+  await choosePhoto()
+  await screen.findByRole('heading', { name: 'High in sugar' })
+
+  history.back()
+
+  await screen.findByRole('heading', { name: 'How much sugar is in it?' })
 })
