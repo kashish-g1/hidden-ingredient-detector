@@ -123,6 +123,21 @@ def test_a_footnote_is_not_part_of_the_last_ingredient():
     assert footnote.name == "As flavouring agent"
 
 
+def test_a_footnote_in_a_new_line_is_not_part_of_the_last_ingredient():
+    text = "Seasoning* (salt),\nFlavour(s) (Natural Flavouring\nSubstances)\n*As flavouring agent"
+
+    names = [ingredient.name for ingredient in parse_ingredients(text)]
+
+    assert names == ["Seasoning", "Flavours", "As flavouring agent"]
+
+
+def test_a_plural_in_brackets_is_not_an_ingredient():
+    [flavours] = parse_ingredients("Flavour(s) (vanilla)")
+
+    assert flavours.name == "Flavours"
+    assert [child.name for child in flavours.children] == ["vanilla"]
+
+
 def test_contains_in_the_middle_of_a_name_stays_there():
     [milk] = parse_ingredients("milk solids contains lactose")
 
