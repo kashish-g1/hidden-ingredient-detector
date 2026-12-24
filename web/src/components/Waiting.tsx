@@ -19,7 +19,7 @@ export default function Waiting({ onCancel }: { onCancel?: () => void }) {
         </div>
         <p className="text-balance">
           {isSlow
-            ? 'Still working. Our server may need half a minute to wake up.'
+            ? 'Still working. This takes longer on a slow connection.'
             : 'A few seconds.'}
         </p>
       </div>

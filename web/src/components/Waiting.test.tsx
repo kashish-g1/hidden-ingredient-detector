@@ -11,11 +11,11 @@ afterEach(() => {
   cleanup()
 })
 
-test('explains why the first photo of the day can take longer', () => {
+test('explains why a photo can take longer', () => {
   render(<Waiting />)
   expect(screen.getByRole('status').textContent).toBe('A few seconds.')
 
   act(() => vi.advanceTimersByTime(8000))
 
-  expect(screen.getByRole('status').textContent).toContain('wake up')
+  expect(screen.getByRole('status').textContent).toContain('slow connection')
 })

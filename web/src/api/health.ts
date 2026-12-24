@@ -1,8 +1,8 @@
 import { API_URL } from './request'
 
 /**
- * Our server sleeps while nobody uses the app, and may need half a minute to
- * wake up. We call it while people are still choosing a photo.
+ * Our server sleeps while nobody uses the app, and needs about 7 seconds to wake
+ * up. We call it while people are still choosing a photo.
  */
 export function wakeServer(): void {
   if (document.hidden) return
