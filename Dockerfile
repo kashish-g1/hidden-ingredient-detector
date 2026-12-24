@@ -16,6 +16,11 @@ COPY api/app ./app
 COPY dictionary /app/dictionary
 COPY --from=web /app/web/dist /app/web/dist
 
+# The API tells which version it is, so we can see what is online.
+ARG VERSION=local
+ENV VERSION=$VERSION
+LABEL org.opencontainers.image.source=https://github.com/kashish-g1/hidden-ingredient-detector
+
 # A program on the internet shouldn't be allowed to change the whole machine.
 RUN useradd --system scanner
 USER scanner

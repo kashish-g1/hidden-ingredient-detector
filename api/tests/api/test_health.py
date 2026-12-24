@@ -5,11 +5,11 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_health_returns_ok():
+def test_health_names_the_version():
     response = client.get("/api/v1/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "version": "local"}
 
 
 def test_our_web_page_may_use_the_api_from_its_own_address():

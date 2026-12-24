@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.config import DICTIONARY_DIR, WEB_DIR, WEB_ORIGINS
+from app.config import DICTIONARY_DIR, VERSION, WEB_DIR, WEB_ORIGINS
 from app.pipeline.allergens import build_allergen_finder
 from app.pipeline.claims import build_claim_checker
 from app.pipeline.detect import build_detector
@@ -48,7 +48,8 @@ def ask_to_wait(request: Request, error: BusyError) -> JSONResponse:
 
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    """Say that the API works, and which version of the code it is."""
+    return {"status": "ok", "version": VERSION}
 
 
 def serve_web_page(api: FastAPI, folder: Path) -> None:
