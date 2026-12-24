@@ -13,7 +13,7 @@ from app.pipeline.analyze import (
 )
 from app.pipeline.claims import ClaimCheck, ClaimChecker, Label
 from app.pipeline.detect import SugarDetector, SugarMatch
-from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.extract import extract_ingredient_text, is_table_cell
 from app.pipeline.layout import BADGE_GAP, LIST_GAP, MIN_CONFIDENCE, arrange
 from app.pipeline.ocr import OcrEngine, OcrLine
 from app.pipeline.photo import PhotoError, prepare_photo
@@ -99,8 +99,8 @@ def scan_photo(
     allergen_finder: AllergenFinder,
 ) -> PhotoScanResult:
     """Run the whole pipeline, from an uploaded file to what's in the packet."""
-    blocks = arrange(read_photo(data, ocr), LIST_GAP)
-    rows = [row for block in blocks for row in block]
+    lines = [line for line in read_photo(data, ocr) if not is_table_cell(line.text)]
+    rows = [row for block in arrange(lines, LIST_GAP) for row in block]
     extracted = extract_ingredient_text(rows)
     if not extracted.text:
         raise PhotoError(

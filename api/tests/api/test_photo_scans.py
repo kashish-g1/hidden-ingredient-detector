@@ -10,7 +10,7 @@ from app.pipeline.photo import MAX_BYTES
 from app.pipeline.run import BUSY, BusyError
 from app.routes import scans
 from app.routes.dependencies import get_ocr
-from tests.helpers import make_paragraph
+from tests.helpers import make_line, make_paragraph
 
 
 class FakeOcr:
@@ -67,6 +67,20 @@ def test_allergens_are_found_in_the_list_and_in_the_warning(client):
         "contains": [{"name": "gluten", "found_in": ["wheat flour"]}],
         "may_contain": [{"name": "nuts", "found_in": []}],
     }
+
+
+def test_a_nutrition_table_next_to_the_list_is_left_out(client):
+    lines = [
+        *make_paragraph("Ingredients: potato, salt,", "spices"),
+        make_line("Total Sugars (g)", left=430, top=5, width=200),
+        make_line("10.6 g", left=430, top=55, width=80),
+    ]
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
+
+    result = upload(client, make_photo()).json()
+
+    assert result["text"] == "potato, salt,\nspices"
+    assert result["matches"] == []
 
 
 def test_missing_heading_gives_a_warning(client):

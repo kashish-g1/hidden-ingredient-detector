@@ -6,7 +6,9 @@ from rapidfuzz.distance import Levenshtein
 from app.pipeline.layout import Row
 from app.pipeline.separate import is_inside_brackets
 
+HEADING = "ingredients"
 MAX_HEADING_TYPOS = 2
+MIN_HEADING_LETTERS = 6  # Of a heading that starts outside the photo.
 WORD = re.compile(r"[A-Za-z]+")
 END_OF_HEADING = re.compile(r"[ :;.-]*\n?")  # The list can start in the next row.
 
@@ -15,8 +17,15 @@ NEXT_SECTION = r"""
       \bnutrition(?:al)?\s+(?:information|facts|values?|info)\b
     | \b(?:manufactured|marketed|packed|imported)(?:\s*(?:&|and)\s*\w+)?\s+by\b
     | \bnet\s+(?:weight|wt|quantity|qty)\b
-    | \bbest\s+before\b
-    | \bstore\s+in\b
+    | \b(?:best\s+before | use\s+by)\b
+    | \bstor(?:e\s+in | age\s+conditions?)\b
+    | \bfor\s+(?:any\s+)?(?:feedback|quer(?:y|ies)|complaints?)\b
+    | \b(?:contact\s+us | (?:consumer|customer)\s+care)\b
+    | \b(?:batch|lic(?:en[cs]e)?)\W*no\b
+    | \bnumber\s+of\s+serv\w+\b
+    | [(\[]? \b(?:numbers?\s+in\s+brackets? | ins\W+international)\b
+    | \bproprietary\s+food\b
+    | \bfssai\b
 """
 
 # A factory where the food can touch other foods.
@@ -38,9 +47,32 @@ ALLERGEN_WARNING = rf"""
     | {SHARED_FACTORY}
 """
 
+# One cell of the nutrition table, which is often right next to the list.
+NUTRIENT = r"""
+    energy | proteins? | carbohydrates? | sugars | cholesterol | sodium | iron
+    | calcium | (?:dietary\s*)?fib(?:er|re)
+    | (?:total|added|saturated|trans)\s*(?:sugars?|fats?|carbohydrates?)
+"""
+UNIT = r"(?:k?cal|kj|m?g|mcg|%)"
+TABLE_CELL = rf"""
+    ^ (?! .*[.,]$ | added\s+sugar$ )  # The list can have lines like these.
+    [^\w(]* (?:
+        (?:{NUTRIENT}) [\W\d]* {UNIT}? [\W\d]*
+        | \d[\d.]* \s* {UNIT}?
+        | (?:serv(?:e|ings?)\s*(?:size|per) | per\s*(?:serv|100)) .*
+        | nutritional | rda
+    ) [^\w),]* $
+"""
+
 FLAGS = re.IGNORECASE | re.MULTILINE | re.VERBOSE
 WARNING = re.compile(ALLERGEN_WARNING, FLAGS)
+CELL = re.compile(TABLE_CELL, FLAGS)
 END_OF_LIST = re.compile(f"{NEXT_SECTION} | {ALLERGEN_WARNING}", FLAGS)
+
+
+def is_table_cell(text: str) -> bool:
+    """Whether a piece of text is from the nutrition table, such as "10.6 g"."""
+    return CELL.search(text) is not None
 
 
 class IngredientText(BaseModel):
@@ -50,13 +82,18 @@ class IngredientText(BaseModel):
     unclear_lines: int
 
 
+def is_heading(word: str) -> bool:
+    """Whether a word is "Ingredients", with typos or without its first letters."""
+    word = word.lower()
+    if len(word) >= MIN_HEADING_LETTERS and HEADING.endswith(word):
+        return True
+    return Levenshtein.distance(word, HEADING) <= MAX_HEADING_TYPOS
+
+
 def find_list_start(text: str) -> int | None:
     """Return where the list starts, after the "Ingredients" heading."""
     headings = [
-        word.end()
-        for word in WORD.finditer(text)
-        if Levenshtein.distance(word.group().lower(), "ingredients")
-        <= MAX_HEADING_TYPOS
+        word.end() for word in WORD.finditer(text) if is_heading(word.group())
     ]
     if not headings:
         return None

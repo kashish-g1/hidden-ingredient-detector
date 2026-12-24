@@ -1,6 +1,6 @@
 import pytest
 
-from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.extract import extract_ingredient_text, is_table_cell
 from app.pipeline.layout import Row
 from tests.helpers import make_line, make_rows
 
@@ -30,6 +30,7 @@ def test_only_the_ingredient_list_is_kept():
         "INGREDIENT :",
         "Ingredlents",
         "Ingredients-",
+        "REDIENTS:",
     ],
 )
 def test_heading_is_found_despite_reading_mistakes(heading):
@@ -54,6 +55,17 @@ def test_heading_is_found_despite_reading_mistakes(heading):
         "Net Wt 100 g",
         "Best before 6 months",
         "Store in a cool place",
+        "Use by date: see front",
+        "Storage conditions: keep in a cool and dry place",
+        "For queries, contact us with the batch number",
+        "Consumer care cell",
+        "Batch no. 12",
+        "Lic. No. 10012022000000",
+        "Number of serves per pack: 10",
+        "(Numbers in brackets as per International Numbering System)",
+        "(INS - International Numbering System)",
+        "PROPRIETARY FOOD",
+        "fssai Lic. No. 10012022000000",
     ],
 )
 def test_list_stops_at_the_next_section(ending):
@@ -158,3 +170,46 @@ def test_text_next_to_the_list_or_the_heading_does_no_harm():
 
     assert result.text == "Flour, palm oil, sugar,\nmilk solids, salt."
     assert result.unclear_lines == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Energy (kcal)",
+        "- Total Sugars (g) 10.6",
+        "ADDED SUGARS 10.6 g",
+        "Saturated Fat",
+        "Dietary Fibre (g)",
+        "10.6 g",
+        "24%",
+        "798.9",
+        "Serving Size 30 g",
+        "Per 100 g",
+        "per serve",
+        "% RDA*",
+    ],
+)
+def test_cells_of_the_nutrition_table_are_recognised(text):
+    assert is_table_cell(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "sugar",
+        "Sugar,",
+        "(87%),",
+        "milk protein,",
+        "Edible vegetable fat",
+        "Dark compound, no added sugar (12%)",
+        "627, 631)",
+        "Iron, Calcium",
+        "salt",
+        "added sugar",
+        "added sugar,",
+        "added sugars.",
+        "iron,",
+    ],
+)
+def test_ingredients_are_not_taken_for_table_cells(text):
+    assert not is_table_cell(text)
