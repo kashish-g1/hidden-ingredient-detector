@@ -1,0 +1,11 @@
+# Only the files the app needs go into the image.
+*
+!api/app
+!api/pyproject.toml
+!api/uv.lock
+!dictionary
+!web
+web/node_modules
+web/dist
+**/__pycache__
+**/.env*

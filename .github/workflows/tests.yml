@@ -60,3 +60,36 @@ jobs:
 
       - name: Check the types and build
         run: npm run build
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image
+        run: docker build --tag detector .
+
+      - name: Start it with the memory of a small server
+        run: docker run --detach --name detector --memory 1g --publish 8000:8000 detector
+
+      - name: Wait until it is ready
+        run: >-
+          curl --fail --silent --show-error --retry 20 --retry-delay 1
+          --retry-all-errors http://localhost:8000/api/v1/health
+
+      - name: Find the honey on the example label
+        run: |
+          curl --fail --silent --show-error --output result.json \
+            --form photo=@web/src/assets/example-label.webp \
+            http://localhost:8000/api/v1/scans
+          jq --exit-status '.summary.sugars | contains(["honey"])' result.json
+
+      - name: Open the web page
+        run: curl --fail --silent --show-error --output page.html http://localhost:8000/
+
+      - name: Show what the app printed
+        if: failure()
+        run: docker logs detector
