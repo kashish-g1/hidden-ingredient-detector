@@ -1,14 +1,12 @@
 import pytest
 
 from app.pipeline.extract import extract_ingredient_text
-from app.pipeline.ocr import OcrLine
+from app.pipeline.layout import Row
+from tests.helpers import make_line, make_rows
 
 
 def extract(*texts: str):
-    box = [(0, 0), (1, 0), (1, 1), (0, 1)]
-    return extract_ingredient_text(
-        [OcrLine(text=text, confidence=1, box=box) for text in texts]
-    )
+    return extract_ingredient_text(make_rows(*texts))
 
 
 def test_only_the_ingredient_list_is_kept():
@@ -25,7 +23,14 @@ def test_only_the_ingredient_list_is_kept():
 
 
 @pytest.mark.parametrize(
-    "heading", ["Ingredients:", "lngredients:", "INGREDIENT :", "Ingredlents", "Ingredients-"]
+    "heading",
+    [
+        "Ingredients:",
+        "lngredients:",
+        "INGREDIENT :",
+        "Ingredlents",
+        "Ingredients-",
+    ],
 )
 def test_heading_is_found_despite_reading_mistakes(heading):
     result = extract(f"{heading} oats, honey")
@@ -86,7 +91,12 @@ def test_the_rest_of_the_label_is_kept_apart():
     result = extract("Oat bar", "Ingredients: oats, honey. May contain nuts.", "50 g")
 
     assert result.text == "oats, honey."
-    assert result.rest.split("\n") == ["Oat bar", "Ingredients", "May contain nuts.", "50 g"]
+    assert result.rest.split("\n") == [
+        "Oat bar",
+        "Ingredients: ",
+        "May contain nuts.",
+        "50 g",
+    ]
 
 
 def test_a_warning_is_kept_apart_without_a_heading():
@@ -98,7 +108,7 @@ def test_a_warning_is_kept_apart_without_a_heading():
 
 
 def test_unclear_lines_are_counted_only_inside_the_list():
-    lines = [
+    scores = [
         ("Blurry logo", 0.6),
         ("Ingredients:", 1),
         ("#!", 0.3),
@@ -109,9 +119,12 @@ def test_unclear_lines_are_counted_only_inside_the_list():
         ("Energy", 0.6),
     ]
 
-    result = extract_ingredient_text(
-        [OcrLine(text=text, confidence=score, box=[]) for text, score in lines]
-    )
+    lines = [
+        make_line(text, top=50 * number, confidence=score)
+        for number, (text, score) in enumerate(scores)
+    ]
+
+    result = extract_ingredient_text([Row([line]) for line in lines])
 
     assert result.text == "Flour, suger,\nsalt"
     assert result.unclear_lines == 3

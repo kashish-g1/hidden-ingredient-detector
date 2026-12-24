@@ -3,13 +3,12 @@ import re
 from pydantic import BaseModel
 from rapidfuzz.distance import Levenshtein
 
-from app.pipeline.ocr import OcrLine
+from app.pipeline.layout import Row
 from app.pipeline.separate import is_inside_brackets
 
 MAX_HEADING_TYPOS = 2
-MIN_CONFIDENCE = 0.5  # Below this, the text is mostly nonsense.
-CLEAR_CONFIDENCE = 0.8  # Below this, expect mistakes.
 WORD = re.compile(r"[A-Za-z]+")
+END_OF_HEADING = re.compile(r"[ :;.-]*\n?")  # The list can start in the next row.
 
 # Headings and lines that come after the ingredient list.
 NEXT_SECTION = r"""
@@ -52,29 +51,27 @@ class IngredientText(BaseModel):
 
 
 def find_list_start(text: str) -> int | None:
-    """Return where the list starts, just after the "Ingredients" heading."""
+    """Return where the list starts, after the "Ingredients" heading."""
     headings = [
         word.end()
         for word in WORD.finditer(text)
         if Levenshtein.distance(word.group().lower(), "ingredients")
         <= MAX_HEADING_TYPOS
     ]
-    for end in headings:
-        if text[end:].lstrip().startswith(":"):
-            return end
-    return headings[0] if headings else None
+    if not headings:
+        return None
+    with_colon = [end for end in headings if text[end:].lstrip().startswith(":")]
+    end = (with_colon or headings)[0]
+    return END_OF_HEADING.match(text, end).end()
 
 
-def count_unclear(lines: list[OcrLine]) -> int:
-    return sum(line.confidence < CLEAR_CONFIDENCE for line in lines)
+def count_unclear(rows: list[Row]) -> int:
+    return sum(not row.is_clear for row in rows)
 
 
-def extract_ingredient_text(lines: list[OcrLine]) -> IngredientText:
+def extract_ingredient_text(rows: list[Row]) -> IngredientText:
     """Keep only the ingredient list from everything read on the label."""
-    # An unreadable line becomes a blank one, so line numbers still match.
-    text = "\n".join(
-        line.text if line.confidence >= MIN_CONFIDENCE else "" for line in lines
-    )
+    text = "\n".join(row.text for row in rows)
     start = find_list_start(text)
     if start is not None:
         section, rest = cut(text[start:], END_OF_LIST)
@@ -86,7 +83,7 @@ def extract_ingredient_text(lines: list[OcrLine]) -> IngredientText:
                 text=ingredients,
                 rest=f"{text[:start]}\n{rest}",
                 heading_found=True,
-                unclear_lines=count_unclear(lines[first:last]),
+                unclear_lines=count_unclear(rows[first:last]),
             )
     ingredients, rest = cut(text, WARNING)
     if not ingredients.strip():
@@ -95,7 +92,7 @@ def extract_ingredient_text(lines: list[OcrLine]) -> IngredientText:
         text=ingredients.strip(),
         rest=rest,
         heading_found=False,
-        unclear_lines=count_unclear(lines),
+        unclear_lines=count_unclear(rows),
     )
 
 

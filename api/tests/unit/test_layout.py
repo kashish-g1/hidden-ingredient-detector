@@ -1,23 +1,36 @@
+import math
+
 import pytest
 
-from app.pipeline.layout import group_lines
+from app.pipeline.layout import BADGE_GAP, LIST_GAP, arrange
 from app.pipeline.ocr import OcrLine
+from tests.helpers import make_line, make_paragraph
 
 
-def make_line(text: str, left: int, top: int, width: int, height: int = 40) -> OcrLine:
-    right, bottom = left + width, top + height
-    box = [(left, top), (right, top), (right, bottom), (left, bottom)]
-    return OcrLine(text=text, confidence=1, box=box)
+def read(lines: list[OcrLine], max_gap: float = BADGE_GAP) -> list[str]:
+    """Return the text of every block, with its line breaks."""
+    return ["\n".join(row.text for row in block) for block in arrange(lines, max_gap)]
+
+
+def turn(lines: list[OcrLine], degrees: float) -> list[OcrLine]:
+    """Turn a whole label, as if someone held the phone at an angle."""
+    cos, sin = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return [
+        line.model_copy(
+            update={"path": [(x * cos - y * sin, x * sin + y * cos) for x, y in line.path]}
+        )
+        for line in lines
+    ]
 
 
 def test_lines_under_each_other_are_one_text():
     lines = [make_line("NO ADDED", 0, 0, 200), make_line("SUGAR", 40, 50, 120)]
 
-    assert group_lines(lines) == ["NO ADDED\nSUGAR"]
+    assert read(lines) == ["NO ADDED\nSUGAR"]
 
 
 def test_two_badges_side_by_side_stay_apart():
-    # A photo is read row by row, so the lines of two badges are mixed.
+    # The reader returns lines in any order, so those of two badges are mixed.
     lines = [
         make_line("NO", 50, 0, 60),
         make_line("NO ADDED", 400, 0, 200),
@@ -25,13 +38,13 @@ def test_two_badges_side_by_side_stay_apart():
         make_line("SUGAR", 440, 50, 120),
     ]
 
-    assert group_lines(lines) == ["NO\nMAIDA", "NO ADDED\nSUGAR"]
+    assert read(lines) == ["NO\nMAIDA", "NO ADDED\nSUGAR"]
 
 
 def test_words_in_one_row_are_read_from_left_to_right():
     lines = [make_line("MAIDA", 90, 20, 160), make_line("0%", 0, 0, 70, height=80)]
 
-    assert group_lines(lines) == ["0% MAIDA"]
+    assert read(lines) == ["0% MAIDA"]
 
 
 @pytest.mark.parametrize(
@@ -44,7 +57,7 @@ def test_words_in_one_row_are_read_from_left_to_right():
     ids=["far below", "much larger", "in another column"],
 )
 def test_other_lines_stay_apart(other):
-    assert len(group_lines([make_line("CRUNCHY OATS", 0, 0, 200), other])) == 2
+    assert len(read([make_line("CRUNCHY OATS", 0, 0, 200), other])) == 2
 
 
 def test_a_line_between_two_others_joins_them():
@@ -54,8 +67,52 @@ def test_a_line_between_two_others_joins_them():
         make_line("WITH REAL", 0, 50, 180),
     ]
 
-    assert group_lines(lines) == ["MADE\nWITH REAL\nHONEY"]
+    assert read(lines) == ["MADE\nWITH REAL\nHONEY"]
 
 
 def test_no_lines_give_no_texts():
-    assert group_lines([]) == []
+    assert read([]) == []
+
+
+LIST = make_paragraph("Wheat flour, palm oil,", "sugar, cocoa solids,", "salt")
+LIST_TEXT = "Wheat flour, palm oil,\nsugar, cocoa solids,\nsalt"
+
+
+@pytest.mark.parametrize("degrees", [0, 8, -8, 90, 180, 270])
+def test_a_label_can_be_photographed_at_any_angle(degrees):
+    assert read(turn(LIST, degrees)[::-1]) == [LIST_TEXT]
+
+
+def test_a_column_next_to_the_list_comes_later():
+    column = [
+        make_line("Marketed by", 460, 5, 200),
+        make_line("Example Foods", 460, 55, 200),
+    ]
+
+    assert read(LIST + column) == [LIST_TEXT, "Marketed by\nExample Foods"]
+
+
+def test_a_list_goes_on_after_a_missing_row():
+    lines = [LIST[0], LIST[2]]
+
+    assert read(lines, LIST_GAP) == ["Wheat flour, palm oil,\nsalt"]
+
+
+def test_a_bent_row_stays_in_its_place():
+    def bend(line: OcrLine) -> OcrLine:
+        top = line.path[0][1]
+        path = [(x, top + 60 * math.sin(x / 400 * math.pi)) for x in range(0, 401, 40)]
+        return line.model_copy(update={"path": path})
+
+    lines = [bend(LIST[0]), bend(LIST[1]), make_line("salt", 0, 107, 80)]
+
+    assert read(lines) == [LIST_TEXT]
+
+
+def test_unreadable_pieces_are_left_out_and_reported():
+    lines = [make_line("sugar,", 0, 0, 120), make_line("#!", 130, 0, 60, confidence=0.3)]
+
+    [[row]] = arrange(lines, LIST_GAP)
+
+    assert row.text == "sugar,"
+    assert not row.is_clear

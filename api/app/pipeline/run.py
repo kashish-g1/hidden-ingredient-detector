@@ -13,8 +13,8 @@ from app.pipeline.analyze import (
 )
 from app.pipeline.claims import ClaimCheck, ClaimChecker, Label
 from app.pipeline.detect import SugarDetector, SugarMatch
-from app.pipeline.extract import MIN_CONFIDENCE, extract_ingredient_text
-from app.pipeline.layout import group_lines
+from app.pipeline.extract import extract_ingredient_text
+from app.pipeline.layout import BADGE_GAP, LIST_GAP, MIN_CONFIDENCE, arrange
 from app.pipeline.ocr import OcrEngine, OcrLine
 from app.pipeline.photo import PhotoError, prepare_photo
 from app.pipeline.separate import Ingredient, parse_ingredients
@@ -99,7 +99,9 @@ def scan_photo(
     allergen_finder: AllergenFinder,
 ) -> PhotoScanResult:
     """Run the whole pipeline, from an uploaded file to what's in the packet."""
-    extracted = extract_ingredient_text(read_photo(data, ocr))
+    blocks = arrange(read_photo(data, ocr), LIST_GAP)
+    rows = [row for block in blocks for row in block]
+    extracted = extract_ingredient_text(rows)
     if not extracted.text:
         raise PhotoError(
             "We couldn't read any text. Try better light, and fill the photo "
@@ -136,7 +138,9 @@ def scan_front(
     lines = [
         line for line in read_photo(data, ocr) if line.confidence >= MIN_CONFIDENCE
     ]
-    text = "\n".join(line.text for line in lines)
+    blocks = arrange(lines, BADGE_GAP)
+    texts = ["\n".join(row.text for row in block) for block in blocks]
+    text = "\n".join(texts)
     if not text:
         raise PhotoError(NO_FRONT_TEXT)
     if INGREDIENTS_HEADING.search(text):
@@ -144,4 +148,4 @@ def scan_front(
 
     scan = scan_text(ingredient_text, detector)
     label = Label(scan.ingredients, scan.matches)
-    return FrontResult(claims=checker.check(group_lines(lines), label), text=text)
+    return FrontResult(claims=checker.check(texts, label), text=text)
