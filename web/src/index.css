@@ -5,6 +5,9 @@
   --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
   --color-ink: #121212;
   --color-home: #bcd0dc;
+  --color-high: #ee6a50;
+  --color-medium: #f1b94e;
+  --color-low: #afcba3;
   --animate-sweep: sweep 1.6s ease-in-out infinite;
 
   @keyframes sweep {
