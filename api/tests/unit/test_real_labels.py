@@ -35,6 +35,14 @@ def test_oat_cereal(detector):
     assert summary.first_position == 3
 
 
+def test_oat_cereal_is_high_in_sugar(detector):
+    result = scan_text(OAT_CEREAL, detector).model_dump()
+
+    assert result["rating"]["concern"] == "high"
+    assert result["rating"]["share"] == {"low": 14.8, "high": 22.1}
+    assert result["matches"][2]["share"] == {"low": 10.7, "high": 19.0}
+
+
 @pytest.mark.parametrize(
     "text",
     [

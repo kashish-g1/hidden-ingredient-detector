@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from rapidfuzz.distance import Levenshtein
 
 from app.dictionary import (
+    SUGAR_CATEGORIES,
     GuardList,
     SugarDictionary,
     SugarEntry,
@@ -14,8 +15,8 @@ from app.dictionary import (
     load_guards,
 )
 from app.pipeline.normalize import normalize_name
-from app.pipeline.separate import Ingredient
-
+from app.pipeline.rate import Concern
+from app.pipeline.separate import Ingredient, Share
 
 MIN_FUZZY_LENGTH = 5
 MAX_TYPOS = 1
@@ -30,9 +31,21 @@ class MatchMethod(StrEnum):
 class SugarMatch(BaseModel):
     label_text: str
     position: int
+    rank: int  # Its place in the list, if there were no brackets.
     inside: str | None
     sugar: SugarEntry
     method: MatchMethod
+    share: Share | None = None
+    concern: Concern | None = None
+
+    @property
+    def is_sugar(self) -> bool:
+        return self.sugar.category in SUGAR_CATEGORIES
+
+    @property
+    def is_all_sugar(self) -> bool:
+        """Whether the ingredient is a sugar, and doesn't just mention one."""
+        return self.is_sugar and self.method == MatchMethod.EXACT
 
 
 def build_index(dictionary: SugarDictionary) -> dict[str, SugarEntry]:
@@ -50,6 +63,13 @@ def build_phrase_pattern(phrases: list[str]) -> re.Pattern[str]:
     return re.compile(r"\b(?:" + "|".join(map(re.escape, longest_first)) + r")\b")
 
 
+def find_share(ingredient: Ingredient, method: MatchMethod) -> Share | None:
+    """Return how much of the packet a sugar in this ingredient can be."""
+    if ingredient.share is None or method == MatchMethod.EXACT:
+        return ingredient.share
+    return Share(low=0, high=ingredient.share.high)  # Maybe only a part is sugar.
+
+
 class SugarDetector:
     def __init__(self, dictionary: SugarDictionary, guards: GuardList) -> None:
         self.index = build_index(dictionary)
@@ -62,30 +82,39 @@ class SugarDetector:
         """Return every sugar found, in label order."""
         matches: list[SugarMatch] = []
         for ingredient in ingredients:
-            matches += self._check(ingredient, ingredient.position)
+            position = ingredient.position
+            matches += self._check(ingredient, position, rank=position)
         return matches
 
     def _check(
-        self, ingredient: Ingredient, position: int, inside: str | None = None
+        self,
+        ingredient: Ingredient,
+        position: int,
+        rank: int,
+        inside: str | None = None,
     ) -> list[SugarMatch]:
         """Check one ingredient, then everything in its brackets."""
         matches = [
             SugarMatch(
                 label_text=ingredient.name,
                 position=position,
+                rank=rank,
                 inside=inside,
                 sugar=entry,
                 method=method,
+                share=find_share(ingredient, method),
             )
             for entry, method in self._look_up(ingredient.name)
         ]
+        if any(match.is_all_sugar for match in matches):
+            return matches  # Its brackets only say what this sugar is made of.
+
         for child in ingredient.children:
-            matches += self._check(child, position, inside=ingredient.name)
+            # The second thing in ingredient 3 is at most half of a third, so it
+            # can't be more than ingredient 6 could be.
+            child_rank = rank * child.position
+            matches += self._check(child, position, child_rank, ingredient.name)
         return matches
-
-
-
-    
 
     def _look_up(self, name: str) -> list[tuple[SugarEntry, MatchMethod]]:
         text = normalize_name(name)
@@ -119,7 +148,7 @@ class SugarDetector:
                     break
         return found
 
-    
+
 def build_detector(folder: Path) -> SugarDetector:
     """Build a detector from all the dictionary files in a folder."""
     dictionary = combine(

@@ -2,12 +2,19 @@ from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import BaseModel
 
-from app.pipeline.analyze import Summary, summarize
+from app.pipeline.analyze import (
+    Rating,
+    Summary,
+    rate_matches,
+    rate_product,
+    summarize,
+)
 from app.pipeline.detect import SugarDetector, SugarMatch
 from app.pipeline.extract import extract_ingredient_text
 from app.pipeline.ocr import OcrEngine, OcrLine
 from app.pipeline.photo import PhotoError, prepare_photo
 from app.pipeline.separate import Ingredient, parse_ingredients
+from app.pipeline.share import add_shares
 
 NO_LIST_FOUND = (
     "We couldn't find the word \"Ingredients\", so we checked all the text in the photo."
@@ -30,6 +37,7 @@ class BusyError(Exception):
 
 class ScanResult(BaseModel):
     summary: Summary
+    rating: Rating | None  # None without sugars, or if the photo was unclear.
     matches: list[SugarMatch]
     ingredients: list[Ingredient]
 
@@ -39,12 +47,21 @@ class PhotoScanResult(ScanResult):
     warnings: list[str]
 
 
-def scan_text(text: str, detector: SugarDetector) -> ScanResult:
+def scan_text(text: str, detector: SugarDetector, is_clear: bool = True) -> ScanResult:
     """Run every text step of the pipeline, in order."""
     ingredients = parse_ingredients(text)
+    if is_clear:
+        ingredients = add_shares(ingredients)
     matches = detector.detect(ingredients)
+    rating = None
+    if is_clear:
+        matches = rate_matches(matches, ingredients)
+        rating = rate_product(matches, ingredients)
     return ScanResult(
-        summary=summarize(matches), matches=matches, ingredients=ingredients
+        summary=summarize(matches),
+        rating=rating,
+        matches=matches,
+        ingredients=ingredients,
     )
 
 
@@ -75,9 +92,11 @@ def scan_photo(
     if extracted.unclear_lines:
         warnings.append(HARD_TO_READ)
 
-    result = scan_text(extracted.text, detector)
+    # A missed or misread line changes every amount and position after it.
+    result = scan_text(extracted.text, detector, is_clear=not warnings)
     return PhotoScanResult(
         summary=result.summary,
+        rating=result.rating,
         matches=result.matches,
         ingredients=result.ingredients,
         text=extracted.text,

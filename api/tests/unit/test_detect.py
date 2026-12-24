@@ -56,6 +56,18 @@ def test_sugar_hidden_in_brackets_is_found():
     assert match.inside == "chocolate"
 
 
+def test_rank_counts_the_place_in_brackets_too():
+    [match] = detect("flour, oats, chocolate (cocoa, sugar)")
+
+    assert (match.position, match.rank) == (3, 6)
+
+
+def test_brackets_of_a_sugar_are_not_counted_again():
+    [match] = detect("flour, sugar (sucrose, glucose syrup)")
+
+    assert match.inside is None
+
+
 def test_deeply_hidden_sugar_is_found():
     [match] = detect("filling [cream (milk, sucrose), cocoa]")
 
