@@ -10,7 +10,6 @@ import {
   countCubes,
   describeResult,
   describeShortly,
-  formatShare,
   listSugars,
   listWorthChecking,
   nameProduct,
@@ -240,10 +239,4 @@ test('lists what is worth checking without an amount', () => {
   expect(row.name).toBe('Candied fruit')
   expect(row.amount).toBe('Ingredient 3')
   expect(row.text).toContain('Found in “Candied Fruit and Nut”.')
-})
-
-test('formats a share', () => {
-  expect(formatShare({ low: 10.7, high: 19 })).toBe('10.7 to 19%')
-  expect(formatShare({ low: 25, high: 25 })).toBe('25%')
-  expect(formatShare({ low: 14.8, high: 22.1 }, 0)).toBe('15 to 22%')
 })

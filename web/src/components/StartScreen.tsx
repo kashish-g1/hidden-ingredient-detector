@@ -1,6 +1,6 @@
 import { type DragEvent, type ReactNode, useRef } from 'react'
 import cube from '../assets/sugar-cube.webp'
-import PhotoButton from './PhotoButton'
+import PhotoButtons from './PhotoButtons'
 import Waiting from './Waiting'
 
 type Props = {
@@ -73,37 +73,20 @@ export default function StartScreen({
             </p>
           )}
           <div className="min-h-14 pointer-coarse:min-h-28">
-            {isReading ? <Waiting /> : <PhotoButtons onPick={onPick} />}
+            {isReading ? (
+              <Waiting />
+            ) : (
+              <PhotoButtons
+                subject="label"
+                onPick={onPick}
+                hint="or drop one anywhere"
+              />
+            )}
           </div>
         </div>
       </div>
       <div ref={recentsRef}>{!isReading && recents}</div>
     </main>
-  )
-}
-
-/** Phones can open the camera. Computers can drop a photo on the page. */
-function PhotoButtons({ onPick }: { onPick: (photo: File) => void }) {
-  return (
-    <>
-      <div className="hidden flex-col sm:w-fit pointer-coarse:flex">
-        <PhotoButton
-          label="Photograph the label"
-          onPick={onPick}
-          useCamera
-          className="bg-ink text-white"
-        />
-        <PhotoButton label="Choose from my photos" onPick={onPick} />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pointer-coarse:hidden">
-        <PhotoButton
-          label="Choose a photo of the label"
-          onPick={onPick}
-          className="bg-ink text-white"
-        />
-        <p className="text-lg">or drop one anywhere</p>
-      </div>
-    </>
   )
 }
 

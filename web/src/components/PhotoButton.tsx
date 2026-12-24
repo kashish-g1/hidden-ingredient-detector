@@ -17,11 +17,12 @@ export default function PhotoButton({
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const photo = event.target.files?.[0]
     if (photo) onPick(photo)
+    event.target.value = '' // Otherwise the same photo can't be chosen again.
   }
 
   return (
     <label
-      className={`flex min-h-14 cursor-pointer items-center justify-center rounded-full px-8 text-lg font-medium outline-ink focus-within:outline-2 focus-within:outline-offset-4 hover:opacity-80 ${className}`}
+      className={`flex min-h-14 cursor-pointer items-center justify-center rounded-full px-8 text-lg font-medium focus-within:outline-2 focus-within:outline-offset-4 hover:opacity-80 ${className}`}
     >
       {label}
       <input
