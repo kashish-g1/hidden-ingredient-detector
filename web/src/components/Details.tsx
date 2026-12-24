@@ -33,6 +33,7 @@ export default function Details({ result, photo }: Props) {
           {photo && <Photo file={photo} />}
         </Fold>
         {result.rating && <HowWeRate isDrink={result.rating.is_drink} />}
+        <PhotosAndSources />
       </ul>
     </section>
   )
@@ -88,6 +89,30 @@ function HowWeRate({ isDrink }: { isDrink: boolean }) {
       <p className="flex flex-wrap gap-x-6">
         <SourceLink href={INDIAN_RULE}>India's rule</SourceLink>
         <SourceLink href={CHILEAN_RULE}>Chile's rule</SourceLink>
+      </p>
+    </Fold>
+  )
+}
+
+/** The licence of Open Food Facts asks us to name it, with both links. */
+function PhotosAndSources() {
+  return (
+    <Fold title="Photos and sources" answer="We don't keep your photo.">
+      <p>
+        Our server reads it and forgets it. Only the result is saved, in this
+        browser. You can clear it under Recents.
+      </p>
+      <p>
+        Many of the names we look for come from Open Food Facts, a database made
+        by volunteers. It is available under the Open Database License.
+      </p>
+      <p className="flex flex-wrap gap-x-6">
+        <SourceLink href="https://world.openfoodfacts.org">
+          Open Food Facts
+        </SourceLink>
+        <SourceLink href="https://opendatacommons.org/licenses/odbl/1-0/">
+          Its licence
+        </SourceLink>
       </p>
     </Fold>
   )

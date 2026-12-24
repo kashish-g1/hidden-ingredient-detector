@@ -155,6 +155,17 @@ test('names the allergens and where they are', () => {
   expect(row.textContent).toContain("NutsThe packet's own warning")
 })
 
+test('credits Open Food Facts, as its licence asks', () => {
+  show(cereal)
+
+  const links = getRow('Photos and sources').querySelectorAll('a')
+
+  expect([...links].map((link) => link.href)).toEqual([
+    'https://world.openfoodfacts.org/',
+    'https://opendatacommons.org/licenses/odbl/1-0/',
+  ])
+})
+
 test('copies the result where there is no share menu', async () => {
   const user = userEvent.setup() // This also gives the page a clipboard.
   show(cereal)
