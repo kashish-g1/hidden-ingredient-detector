@@ -7,6 +7,7 @@ SEPARATORS = ",;"
 OPENING = "([{"
 CLOSING = ")]}"
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+FOOTNOTE_MARKS = "*†‡#^"
 MAX_NESTING = 10
 
 # We round only when sending a result, so that rounding errors don't add up.
@@ -99,7 +100,7 @@ def parse_ingredient(raw: str, position: int, depth: int = 0) -> Ingredient:
         outside, groups = raw, []
     match = PERCENT.search(outside)
     percent = float(match.group(1)) if match else None
-    name = " ".join(PERCENT.sub(" ", outside).split())
+    name = " ".join(PERCENT.sub(" ", outside).split()).strip(FOOTNOTE_MARKS + " ")
 
     children: list[Ingredient] = []
     for group in groups:

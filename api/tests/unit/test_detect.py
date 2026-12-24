@@ -44,7 +44,7 @@ def test_sugar_is_found_with_its_position():
 def test_synonym_gives_the_standard_name():
     [match] = detect("flour, LIQUID GLUCOSE*")
 
-    assert match.label_text == "LIQUID GLUCOSE*"
+    assert match.label_text == "LIQUID GLUCOSE"
     assert match.sugar.name == "glucose syrup"
     assert match.sugar.category == Category.SYRUP
 

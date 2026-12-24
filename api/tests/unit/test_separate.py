@@ -72,6 +72,13 @@ def test_percentage_is_kept_apart_from_the_name(text):
     assert cocoa.children == []
 
 
+@pytest.mark.parametrize("text", ["Cocoa* 4.5%", "Cocoa 4.5%*", "†Cocoa (4.5%)"])
+def test_footnote_marks_are_not_part_of_the_name(text):
+    [cocoa] = parse_ingredients(text)
+
+    assert cocoa.name == "Cocoa"
+
+
 def test_child_percentage_does_not_become_the_parents():
     [chocolate] = parse_ingredients("chocolate (sugar 40%, cocoa)")
 
