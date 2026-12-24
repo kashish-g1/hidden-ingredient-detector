@@ -1,5 +1,6 @@
 import type { Share } from './api/scans'
 
+const MAX_NAMES = 5
 const NUMBERS = 'no one two three four five six seven eight nine ten'.split(' ')
 
 const ordinals = new Intl.PluralRules('en', { type: 'ordinal' })
@@ -46,4 +47,22 @@ export function toSmallLetters(text: string): string {
     const isShortForm = word === 'INS' || !/[aeiouy]/i.test(word)
     return isShortForm ? word : word.toLowerCase()
   })
+}
+
+/** Write an ingredient as it goes in the middle of a sentence. */
+export function quoteName(name: string): string {
+  // A line should never end between INS and its number.
+  return toSmallLetters(name).replaceAll('INS ', 'INS\u00A0')
+}
+
+export function cutShort(text: string, maxLength: number): string {
+  return text.length > maxLength ? `${text.slice(0, maxLength).trim()}…` : text
+}
+
+/** Name only the first few of a long list, as in "salt, sugar and 4 more". */
+export function joinNames(names: string[]): string {
+  const rest = names.length - MAX_NAMES
+  return joinWords(
+    rest > 1 ? [...names.slice(0, MAX_NAMES), `${rest} more`] : names,
+  )
 }

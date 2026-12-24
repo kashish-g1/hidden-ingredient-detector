@@ -38,6 +38,7 @@ function makeResult(changes: Partial<ScanResult> = {}): ScanResult {
     rating: { concern: 'high', share: null, is_drink: false },
     matches: [makeMatch()],
     ingredients: makeIngredients('Oats', 'Nuts', 'Sugar'),
+    allergens: { contains: [], may_contain: [] },
     text: 'A test list.',
     warnings: [],
     ...changes,

@@ -44,6 +44,10 @@ const cereal: ScanResult = {
     { name: 'Sugar', percent: null, children: [] },
     { name: 'Honey', percent: null, children: [] },
   ],
+  allergens: {
+    contains: [{ name: 'gluten', found_in: ['Rolled Oats'] }],
+    may_contain: [{ name: 'nuts', found_in: [] }],
+  },
   text: 'A test list.',
   warnings: [],
 }
@@ -136,4 +140,13 @@ test('has no list of sugars when there are none', () => {
 
   screen.getByRole('heading', { name: 'No sugar found' })
   expect(screen.queryByText('Why it matters')).toBeNull()
+})
+
+test('names the allergens and where they are', () => {
+  show(cereal)
+
+  const row = getRow('Allergens')
+  expect(row.textContent).toContain('Contains gluten. May contain nuts.')
+  expect(row.textContent).toContain('GlutenRolled oats')
+  expect(row.textContent).toContain("NutsThe packet's own warning")
 })

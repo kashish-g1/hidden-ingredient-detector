@@ -2,16 +2,16 @@ import type { Claim, Finding } from './api/claims'
 import type { Share } from './api/scans'
 import {
   capitalise,
+  cutShort,
   formatPercent,
   formatPlace,
   formatShare,
-  joinWords,
+  joinNames,
+  quoteName,
   softenCapitals,
-  toSmallLetters,
 } from './words'
 
 const MAX_NAME = 40 // Longer names are several ingredients that ran together.
-const MAX_NAMES = 5
 const MAX_SPREAD = 15 // A wider range, such as 0 to 40%, says very little.
 const SOME = 0.5 // Below this, "at least" says very little.
 
@@ -63,7 +63,7 @@ function describeLeftOut(claim: Claim): ClaimView {
   const isSurelyMuch = share !== null && share.low >= SOME
   return {
     figures: isSurelyMuch ? [{ ...showLeast(label, share), isHigh: true }] : [],
-    note: `But the list has ${joinWords(shorten(names))}.`,
+    note: `But the list has ${joinNames(names)}.`,
   }
 }
 
@@ -80,7 +80,7 @@ function describeMissing({ topic, findings }: Claim): ClaimView {
 function describeOutweighed(claim: Claim, instead: Finding): ClaimView {
   const { share, findings } = claim
   const name = nameFood(claim)
-  const other = writeName(instead)
+  const other = writeName(instead.name)
 
   if (share && instead.share && share.high <= instead.share.low) {
     const most = showMost(name, share)
@@ -131,23 +131,14 @@ function showPlace(name: string, { position }: Finding): Figure {
 
 /** Use the label's own words, such as "mango pulp", if there is only one. */
 function nameFood({ topic, findings }: Claim): string {
-  return findings.length === 1 ? writeName(findings[0]) : topic
+  return findings.length === 1 ? writeName(findings[0].name) : topic
 }
 
-function writeName({ name }: Finding): string {
-  // A line should never end between INS and its number.
-  const text = toSmallLetters(name).replaceAll('INS ', 'INS\u00A0')
-  return text.length > MAX_NAME ? `${text.slice(0, MAX_NAME).trim()}…` : text
+function writeName(name: string): string {
+  return cutShort(quoteName(name), MAX_NAME)
 }
 
 /** Say where it is too, as in "vegetable oil (palm)". */
-function writeInFull({ inside, ...finding }: Finding): string {
-  const name = inside ? `${inside} (${finding.name})` : finding.name
-  return writeName({ ...finding, inside, name })
-}
-
-/** Name only the first few of a long list. */
-function shorten(names: string[]): string[] {
-  const rest = names.length - MAX_NAMES
-  return rest > 1 ? [...names.slice(0, MAX_NAMES), `${rest} more`] : names
+function writeInFull({ name, inside }: Finding): string {
+  return writeName(inside ? `${inside} (${name})` : name)
 }

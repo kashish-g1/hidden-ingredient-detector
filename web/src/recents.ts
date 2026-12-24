@@ -2,7 +2,7 @@ import type { Claim } from './api/claims'
 import type { ScanResult } from './api/scans'
 
 // Add one when RecentScan changes. Results in the old form are then left out.
-const KEY = 'recents-2'
+const KEY = 'recents-3'
 const MAX_RECENTS = 20
 
 export type RecentScan = {

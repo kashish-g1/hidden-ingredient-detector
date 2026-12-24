@@ -29,6 +29,7 @@ const result: ScanResult = {
     { name: 'Oats', percent: null, children: [] },
     { name: 'Honey', percent: null, children: [] },
   ],
+  allergens: { contains: [], may_contain: [] },
   text: 'A test list.',
   warnings: [],
 }

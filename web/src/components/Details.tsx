@@ -1,6 +1,7 @@
 import type { Rating, ScanResult } from '../api/scans'
 import { countCubes, listSugars } from '../result'
 import { capitalise, countOf, formatShare } from '../words'
+import AllergenFold from './AllergenFold'
 import Fold from './Fold'
 import IngredientText from './IngredientText'
 import Photo from './Photo'
@@ -22,6 +23,7 @@ export default function Details({ result, photo }: Props) {
   return (
     <section className="mx-auto max-w-[80rem] px-6 py-9 pb-14 md:px-12 md:py-18">
       <ul className="border-b border-ink/15">
+        <AllergenFold result={result} />
         {hasSugar && <WhyItMatters rating={result.rating} />}
         <Fold
           title="Everything in it"
