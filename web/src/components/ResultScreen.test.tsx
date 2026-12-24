@@ -58,7 +58,12 @@ const cereal: ScanResult = {
 
 function show(result: ScanResult) {
   render(
-    <ResultScreen result={result} onClaims={() => {}} onRestart={() => {}} />,
+    <ResultScreen
+      result={result}
+      onNutrition={() => {}}
+      onClaims={() => {}}
+      onRestart={() => {}}
+    />,
   )
 }
 
@@ -115,6 +120,28 @@ test('explains the lower limits for drinks', () => {
   show({ ...cereal, rating: { ...cereal.rating!, is_drink: true } })
 
   within(getRow('How we rate it')).getByText(/more than 5\sg of sugar/)
+})
+
+test('uses the exact amount from the nutrition table', () => {
+  const nutrition = {
+    total_sugars: 11.5,
+    added_sugars: 0,
+    unit: 'ml',
+    concern: 'high',
+  } as const
+  show({ ...cereal, nutrition })
+
+  screen.getByText(/^11.5 g in every 100 ml/)
+  within(getRow('Why it matters')).getByText(/has 11.5\sg of/)
+  within(getRow('How we rate it')).getByText(/from the nutrition table/)
+  expect(screen.queryByText('How much exactly?')).toBeNull()
+  expect(screen.queryByText(/at 4\sg each/)).toBeNull()
+})
+
+test('asks for the nutrition table if it was not in the photo', () => {
+  show(cereal)
+
+  screen.getByRole('heading', { name: 'How much exactly?' })
 })
 
 test('shows no rating for a photo that was hard to read', () => {

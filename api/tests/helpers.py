@@ -26,5 +26,20 @@ def make_paragraph(*texts: str, confidence: float = 1) -> list[OcrLine]:
     ]
 
 
+def make_table(*rows: tuple[str, ...], lean: float = 0) -> list[OcrLine]:
+    """Cells next to and under each other. Every cell is a line of its own.
+
+    If the table leans, its right side is lower, or higher with a number below 0.
+    """
+    lines = []
+    for number, cells in enumerate(rows):
+        for column, text in enumerate(cells):
+            left, width = 400 * column, 18 * len(text)
+            middle = 50 * number + 20
+            path = [(x, middle + lean * x) for x in (left, left + width)]
+            lines.append(OcrLine(text=text, confidence=1, path=path, height=40))
+    return lines
+
+
 def make_rows(*texts: str) -> list[Row]:
     return [Row([line]) for line in make_paragraph(*texts)]

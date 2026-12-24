@@ -10,7 +10,7 @@ from app.pipeline.photo import MAX_BYTES
 from app.pipeline.run import BUSY, BusyError
 from app.routes import scans
 from app.routes.dependencies import get_ocr
-from tests.helpers import make_line, make_paragraph
+from tests.helpers import make_line, make_paragraph, make_table
 
 
 class FakeOcr:
@@ -81,6 +81,33 @@ def test_a_nutrition_table_next_to_the_list_is_left_out(client):
 
     assert result["text"] == "potato, salt,\nspices"
     assert result["matches"] == []
+    assert result["nutrition"] is None
+
+
+def test_a_whole_nutrition_table_next_to_the_list_is_read(client):
+    table = make_table(
+        ("Nutrition facts", "Per 100 ml"),
+        ("Energy", "46 kcal"),
+        ("Carbohydrate", "11.5 g"),
+        ("Total sugars", "11.5 g"),
+        ("Added sugars", "0 g"),
+    )
+    lines = make_paragraph("Ingredients: orange juice")
+    lines += [
+        line.model_copy(update={"path": [(x, y + 300) for x, y in line.path]})
+        for line in table
+    ]
+    app.dependency_overrides[get_ocr] = lambda: FakeOcr(lines)
+
+    result = upload(client, make_photo()).json()
+
+    assert result["text"] == "orange juice"
+    assert result["nutrition"] == {
+        "total_sugars": 11.5,
+        "added_sugars": 0,
+        "unit": "ml",
+        "concern": "high",
+    }
 
 
 def test_missing_heading_gives_a_warning(client):

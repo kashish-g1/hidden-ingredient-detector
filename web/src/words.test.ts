@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  bindUnits,
   countOf,
   formatPlace,
   formatShare,
@@ -39,4 +40,10 @@ test.each([
   ['honey', 'Honey'],
 ])('writes %s as %s', (text, softer) => {
   expect(softenCapitals(text)).toBe(softer)
+})
+
+test('keeps a number and its unit on one line', () => {
+  expect(bindUnits('28.4 g in every 100 ml, about 7 grams')).toBe(
+    '28.4\u00A0g in every 100\u00A0ml, about 7 grams',
+  )
 })

@@ -131,6 +131,12 @@ def test_a_footnote_in_a_new_line_is_not_part_of_the_last_ingredient():
     assert names == ["Seasoning", "Flavours", "As flavouring agent"]
 
 
+def test_a_line_that_starts_with_a_mark_can_be_inside_an_ingredient():
+    flour, oil, salt = parse_ingredients("Flour, Cold-pressed\n*sunflower oil, Salt")
+
+    assert oil.raw == "Cold-pressed\n*sunflower oil"
+
+
 def test_a_plural_in_brackets_is_not_an_ingredient():
     [flavours] = parse_ingredients("Flavour(s) (vanilla)")
 

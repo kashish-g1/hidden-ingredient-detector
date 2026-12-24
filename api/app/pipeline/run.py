@@ -15,6 +15,7 @@ from app.pipeline.claims import ClaimCheck, ClaimChecker, Label
 from app.pipeline.detect import SugarDetector, SugarMatch
 from app.pipeline.extract import extract_ingredient_text, is_table_cell
 from app.pipeline.layout import BADGE_GAP, LIST_GAP, MIN_CONFIDENCE, arrange
+from app.pipeline.nutrition import Nutrition, explain_failure, find_nutrition
 from app.pipeline.ocr import OcrEngine, OcrLine
 from app.pipeline.photo import PhotoError, prepare_photo
 from app.pipeline.separate import Ingredient, parse_ingredients
@@ -54,6 +55,7 @@ class ScanResult(BaseModel):
 
 
 class PhotoScanResult(ScanResult):
+    nutrition: Nutrition | None  # If the photo also shows the nutrition table.
     allergens: Allergens
     text: str
     warnings: list[str]
@@ -99,8 +101,9 @@ def scan_photo(
     allergen_finder: AllergenFinder,
 ) -> PhotoScanResult:
     """Run the whole pipeline, from an uploaded file to what's in the packet."""
-    lines = [line for line in read_photo(data, ocr) if not is_table_cell(line.text)]
-    rows = [row for block in arrange(lines, LIST_GAP) for row in block]
+    lines = read_photo(data, ocr)
+    list_lines = [line for line in lines if not is_table_cell(line.text)]
+    rows = [row for block in arrange(list_lines, LIST_GAP) for row in block]
     extracted = extract_ingredient_text(rows)
     if not extracted.text:
         raise PhotoError(
@@ -121,10 +124,20 @@ def scan_photo(
         rating=result.rating,
         matches=result.matches,
         ingredients=result.ingredients,
+        nutrition=find_nutrition(lines),
         allergens=allergen_finder.find(result.ingredients, extracted.rest),
         text=extracted.text,
         warnings=warnings,
     )
+
+
+def scan_table(data: bytes, ocr: OcrEngine) -> Nutrition:
+    """Read the exact amount of sugar from a photo of the nutrition table."""
+    lines = read_photo(data, ocr)
+    nutrition = find_nutrition(lines)
+    if not nutrition:
+        raise PhotoError(explain_failure(lines))
+    return nutrition
 
 
 def scan_front(

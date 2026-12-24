@@ -13,7 +13,7 @@ from app.pipeline.detect import build_detector
 from app.pipeline.ocr import RapidOcrEngine
 from app.pipeline.photo import MAX_BYTES, TOO_LARGE, PhotoError
 from app.pipeline.run import BusyError
-from app.routes import claims, scans
+from app.routes import claims, nutrition, scans
 
 # A photo, and the lines that a browser writes around it in the same request.
 MAX_REQUEST_BYTES = MAX_BYTES + 100_000
@@ -33,6 +33,7 @@ app = FastAPI(
     title="Hidden Ingredient Detector API", version="0.1.0", lifespan=lifespan
 )
 app.include_router(scans.router)
+app.include_router(nutrition.router)
 app.include_router(claims.router)
 
 

@@ -262,6 +262,30 @@ test('remembers the claims of the front too', async () => {
   expect(loadRecents()).toHaveLength(1)
 })
 
+test('adds the exact amount from a photo of the nutrition table', async () => {
+  const nutrition = {
+    total_sugars: 28.4,
+    added_sugars: null,
+    unit: 'g',
+    concern: 'high',
+  }
+  fakeFetch.mockResolvedValueOnce(Response.json(result))
+  await choosePhoto()
+  await screen.findByRole('heading', { name: 'High in sugar' })
+
+  fakeFetch.mockResolvedValueOnce(Response.json(nutrition))
+  await userEvent.upload(
+    screen.getByLabelText('Choose a photo of the table'),
+    photo,
+  )
+
+  await screen.findByText(/^28.4 g in every 100 g/)
+  expect(fakeFetch.mock.lastCall?.[0]).toBe('/api/v1/nutrition')
+  expect(screen.queryByLabelText('Choose a photo of the table')).toBeNull()
+  expect(loadRecents()).toHaveLength(1)
+  expect(loadRecents()[0].result.nutrition).toEqual(nutrition)
+})
+
 test('hides the list while a photo is being read', async () => {
   saveRecent(result)
   fakeFetch.mockReturnValue(new Promise(() => {}))
