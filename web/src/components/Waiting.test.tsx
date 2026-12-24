@@ -11,11 +11,11 @@ afterEach(() => {
   cleanup()
 })
 
-test('changes its message when a label takes longer than usual', () => {
+test('explains why the first photo of the day can take longer', () => {
   render(<Waiting />)
   expect(screen.getByRole('status').textContent).toBe('A few seconds.')
 
   act(() => vi.advanceTimersByTime(8000))
 
-  expect(screen.getByRole('status').textContent).toContain('Still reading')
+  expect(screen.getByRole('status').textContent).toContain('wake up')
 })

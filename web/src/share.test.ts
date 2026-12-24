@@ -90,8 +90,21 @@ describe('share', () => {
     vi.stubGlobal('navigator', { share: openMenu, clipboard: { writeText } })
 
     expect(await share('Hello')).toBe('sent')
-    expect(openMenu).toHaveBeenCalledWith({ text: 'Hello', url: location.origin })
+    expect(openMenu).toHaveBeenCalledWith({
+      text: 'Hello',
+      url: `${location.origin}/`,
+    })
     expect(writeText).not.toHaveBeenCalled()
+  })
+
+  test('sends the address of the app, also when it is in a folder', async () => {
+    history.replaceState(null, '', '/detector/?from=mail#top')
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+
+    await share('Hello')
+
+    expect(writeText).toHaveBeenCalledWith(`Hello\n${location.origin}/detector/`)
+    history.replaceState(null, '', '/')
   })
 
   test('does nothing when the menu is closed again', async () => {
@@ -111,7 +124,7 @@ describe('share', () => {
     expect(await share('Hello')).toBe('copied')
 
     expect(writeText).toHaveBeenCalledTimes(2)
-    expect(writeText).toHaveBeenCalledWith(`Hello\n${location.origin}`)
+    expect(writeText).toHaveBeenCalledWith(`Hello\n${location.origin}/`)
   })
 
   test('is not possible on a page without a secure address', () => {
