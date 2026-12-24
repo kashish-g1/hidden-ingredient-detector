@@ -1,7 +1,11 @@
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
+from app.config import PROJECT_ROOT
 from app.pipeline.ocr import RapidOcrEngine
 
 
@@ -37,3 +41,22 @@ def test_each_line_has_a_confidence_and_four_corners(engine):
 
 def test_blank_image_gives_no_lines(engine):
     assert engine.read(draw_label()) == []
+
+
+READ_A_PICTURE = """
+import numpy
+from app.pipeline.ocr import RapidOcrEngine
+RapidOcrEngine().read(numpy.zeros((200, 400, 3), dtype="uint8"))
+"""
+
+
+def test_the_reader_reports_nothing_to_its_makers(tmp_path):
+    """ONNX Runtime saves an ID in the home folder when it sends reports."""
+    subprocess.run(
+        [sys.executable, "-c", READ_A_PICTURE],
+        cwd=PROJECT_ROOT / "api",
+        env={"HOME": str(tmp_path)},  # Without the settings of this computer.
+        check=True,
+    )
+
+    assert list(tmp_path.rglob("*")) == []
