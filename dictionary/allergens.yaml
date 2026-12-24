@@ -1,0 +1,328 @@
+# Allergens, and the names they have on a label.
+#
+# names:    surely this allergen
+# maybe:    names that can have it inside, or a trace of it
+# unless:   words that look like it but aren't, such as "cocoa butter"
+# with_oil: its oil has it too. Other oils are refined, which leaves almost
+#           nothing of the allergen, so packets don't have to warn about them.
+# kinds:    entries above this one that say the same more precisely
+#
+# India's list has gluten, milk, egg, fish, crustaceans, nuts, soy and
+# sulphites: Labelling and Display Regulations 2020, regulation 5(14).
+# Sesame and mustard are on the lists of other countries.
+# Many names are from https://www.foodallergy.org/resources/tips-avoiding-your-allergens
+
+version: "2026-12-24"
+
+allergens:
+  - name: gluten
+    names:
+      - wheat
+      - atta
+      - maida
+      - refined flour
+      - white flour
+      - plain flour
+      - all purpose flour
+      - self raising flour
+      - semolina
+      - sooji
+      - suji
+      - rava
+      - dalia
+      - bulgur
+      - couscous
+      - durum
+      - farina
+      - farro
+      - spelt
+      - emmer
+      - khapli
+      - triticale
+      - seitan
+      - rye
+      - barley
+      - jau
+      - malt
+      - oat
+      - oats
+      - oatmeal
+      - bread
+      - breadcrumbs
+    maybe:
+      - malted
+      - rusk
+      - biscuit
+      - biscuits
+      - cookie
+      - cookies
+      - wafer
+      - wafers
+      - noodles
+      - vermicelli
+      - pasta
+      - macaroni
+      - soy sauce
+      - soya sauce
+      - asafoetida  # Compounded hing is mostly flour, often wheat.
+      - asafetida
+      - hing
+      - hydrolysed vegetable protein
+      - hydrolyzed vegetable protein
+    unless:
+      - gluten free
+      - gluten free oats
+      - gluten free rolled oats
+      - gluten free oat flour
+      - gluten free bread
+      - buck wheat
+      - ragi malt
+      - malted ragi
+      - rice noodles
+      - rice vermicelli
+      - rice rava
+      - idli rava
+
+  - name: milk
+    names:
+      - butter
+      - buttermilk
+      - butterfat
+      - milkfat
+      - ghee
+      - cream
+      - cheese
+      - paneer
+      - curd
+      - dahi
+      - yogurt
+      - yoghurt
+      - whey
+      - casein
+      - caseinate
+      - caseinates
+      - lactose
+      - lactalbumin
+      - khoa
+      - khoya
+      - mawa
+      - chhena
+      - malai
+      - dairy
+    maybe:
+      - chocolate
+      - choco
+      - custard
+      - nougat
+      - margarine
+      - butterscotch
+      - non dairy
+      - non dairy cream
+      - non dairy creamer
+      - non dairy whipping cream
+    unless:
+      - milk free
+      - dairy free
+      - lactose free
+      - coconut milk
+      - almond milk
+      - cashew milk
+      - soy milk
+      - soya milk
+      - oat milk
+      - rice milk
+      - milk thistle
+      - cocoa butter
+      - cacao butter
+      - shea butter
+      - kokum butter
+      - mango butter
+      - sal butter
+      - peanut butter
+      - almond butter
+      - cashew butter
+      - nut butter
+      - butter beans
+      - vegan butter
+      - vegan cheese
+      - vegan cream
+      - bean curd
+      - soybean curd
+      - soyabean curd
+      - coconut cream
+      - cream of tartar
+      - custard apple
+    with_oil: true
+
+  - name: egg
+    names: [eggs, albumen, albumin, ovalbumin, lysozyme, ins 1105, meringue]
+    maybe: [mayonnaise, marshmallow, marshmallows, nougat]
+    unless: [egg free, egg plant, eggless mayonnaise, veg mayonnaise, milk albumin]
+
+  - name: fish
+    names:
+      - anchovy
+      - anchovies
+      - tuna
+      - salmon
+      - sardine
+      - sardines
+      - mackerel
+      - cod
+      - herring
+      - pollock
+      - tilapia
+      - trout
+      - rohu
+      - surimi
+      - isinglass
+    maybe: [seafood, worcestershire sauce, worcester sauce]
+    unless: [fish free]
+    with_oil: true
+
+  - name: shellfish
+    names:
+      - seafood
+      - crustacean
+      - crustaceans
+      - prawn
+      - prawns
+      - shrimp
+      - shrimps
+      - crab
+      - crabs
+      - lobster
+      - crayfish
+      - krill
+      - squid
+      - mussel
+      - mussels
+      - clam
+      - clams
+      - oyster
+      - oysters
+    unless: [oyster mushroom, oyster mushrooms]
+    with_oil: true
+
+  - name: peanuts
+    names: [peanut, groundnut, groundnuts, ground nut, ground nuts, moongphali, mungfali]
+    unless: [peanut free]
+
+  - name: almonds
+    names: [almond, badam, marzipan]
+
+  - name: cashews
+    names: [cashew, cashewnut, cashewnuts, cashew nut, cashew nuts, kaju]
+
+  - name: pistachios
+    names: [pistachio, pista]
+
+  - name: walnuts
+    names: [walnut, akhrot]
+
+  - name: hazelnuts
+    names: [hazelnut, filbert, filberts, gianduja]
+    maybe: [praline]
+
+  - name: pecans
+    names: [pecan, pecan nut, pecan nuts]
+
+  - name: macadamia nuts
+    names: [macadamia nut, macadamia, macadamias]
+
+  - name: Brazil nuts
+    names: [brazil nut]
+
+  - name: pine nuts
+    names: [pine nut, chilgoza]
+
+  - name: tree nuts
+    names: [tree nut]
+    kinds:
+      - almonds
+      - cashews
+      - pistachios
+      - walnuts
+      - hazelnuts
+      - pecans
+      - macadamia nuts
+      - Brazil nuts
+      - pine nuts
+
+  - name: nuts
+    names: [nut]
+    maybe: [dry fruit, dry fruits]
+    unless:
+      - nut free
+      - betel nut
+      - areca nut
+      - fox nut
+      - fox nuts
+      - kola nut
+      - tiger nut
+      - tiger nuts
+      - soy nuts
+      - soya nuts
+    kinds:
+      - peanuts
+      - tree nuts
+      - almonds
+      - cashews
+      - pistachios
+      - walnuts
+      - hazelnuts
+      - pecans
+      - macadamia nuts
+      - Brazil nuts
+      - pine nuts
+
+  - name: soy
+    names:
+      - soya
+      - soybean
+      - soybeans
+      - soyabean
+      - soyabeans
+      - tofu
+      - edamame
+      - tempeh
+      - miso
+      - tamari
+      - shoyu
+      - textured vegetable protein
+    maybe:
+      - lecithin
+      - ins 322
+      - hydrolysed vegetable protein
+      - hydrolyzed vegetable protein
+    unless: [soy free, soya free, egg lecithin, sunflower lecithin, rice lecithin]
+
+  - name: sulphites
+    names:
+      - sulphite
+      - sulfite
+      - sulfites
+      - sulphur dioxide
+      - sulfur dioxide
+      - bisulphite
+      - bisulfite
+      - metabisulphite
+      - metabisulfite
+      - ins 220
+      - ins 221
+      - ins 222
+      - ins 223
+      - ins 224
+      - ins 225
+      - ins 226
+      - ins 227
+      - ins 228
+
+  - name: sesame
+    names: [til, gingelly, tahini]
+    unless: [sesame free]
+    with_oil: true
+
+  - name: mustard
+    names: [sarson]
+    with_oil: true

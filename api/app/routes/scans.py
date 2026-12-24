@@ -2,7 +2,13 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.pipeline.run import PhotoScanResult, ScanResult, scan_photo, scan_text
-from app.routes.dependencies import Detector, LabelText, Ocr, PhotoFile
+from app.routes.dependencies import (
+    Detector,
+    Finder,
+    LabelText,
+    Ocr,
+    PhotoFile,
+)
 
 router = APIRouter(prefix="/api/v1/scans", tags=["scans"])
 
@@ -13,10 +19,10 @@ class TextScanRequest(BaseModel):
 
 @router.post("")
 def create_photo_scan(
-    photo: PhotoFile, ocr: Ocr, detector: Detector
+    photo: PhotoFile, ocr: Ocr, detector: Detector, allergen_finder: Finder
 ) -> PhotoScanResult:
-    """Find the sugars in a photo of a food label."""
-    return scan_photo(photo, ocr, detector)
+    """Find the sugars and the allergens in a photo of a food label."""
+    return scan_photo(photo, ocr, detector, allergen_finder)
 
 
 @router.post("/text")

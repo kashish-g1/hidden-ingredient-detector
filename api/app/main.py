@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import DICTIONARY_DIR, WEB_DIR
+from app.pipeline.allergens import build_allergen_finder
 from app.pipeline.claims import build_claim_checker
 from app.pipeline.detect import build_detector
 from app.pipeline.ocr import RapidOcrEngine
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Prepare everything the API needs before it accepts requests."""
     app.state.detector = build_detector(DICTIONARY_DIR)
     app.state.claim_checker = build_claim_checker(DICTIONARY_DIR)
+    app.state.allergen_finder = build_allergen_finder(DICTIONARY_DIR)
     app.state.ocr = RapidOcrEngine()
     yield
 
