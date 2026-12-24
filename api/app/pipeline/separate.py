@@ -8,10 +8,11 @@ OPENING = "([{"
 CLOSING = ")]}"
 BRACKET = re.compile(f"[{re.escape(OPENING)}]")
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+PLURAL = re.compile(r"(?<=\w)\(s\)", re.IGNORECASE)  # As in "Flavour(s)".
 # A new sentence isn't part of the last ingredient, such as "Contains added
 # flavours" or "*As flavouring agent" after "Seasoning (sugar, salt)."
 STATEMENT = re.compile(
-    r"(?:^|(?<=[.)\]}]\s))contains\b | (?<=[)\]}]\.\s)\S",
+    r"(?:^|(?<=[.)\]}]\s))contains\b | (?<=[)\]}]\.\s)\S | ^[*†‡#^]\s?(?=[a-z])",
     re.IGNORECASE | re.MULTILINE | re.VERBOSE,
 )
 FOOTNOTE_MARKS = "*†‡#^"
@@ -117,7 +118,7 @@ def extract_brackets(text: str) -> tuple[str, list[str]]:
 
 def parse_ingredient(raw: str, position: int, depth: int = 0) -> Ingredient:
     if depth < MAX_NESTING:
-        outside, groups = extract_brackets(raw)
+        outside, groups = extract_brackets(PLURAL.sub("s", raw))
     else:
         outside, groups = raw, []
     match = PERCENT.search(outside)
