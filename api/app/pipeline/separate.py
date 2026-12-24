@@ -8,9 +8,11 @@ OPENING = "([{"
 CLOSING = ")]}"
 BRACKET = re.compile(f"[{re.escape(OPENING)}]")
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
-# "Contains added flavours" often follows the list without a comma.
+# A new sentence isn't part of the last ingredient, such as "Contains added
+# flavours" or "*As flavouring agent" after "Seasoning (sugar, salt)."
 STATEMENT = re.compile(
-    r"(?:^|(?<=[.)\]}]\s))contains\b", re.IGNORECASE | re.MULTILINE
+    r"(?:^|(?<=[.)\]}]\s))contains\b | (?<=[)\]}]\.\s)\S",
+    re.IGNORECASE | re.MULTILINE | re.VERBOSE,
 )
 FOOTNOTE_MARKS = "*†‡#^"
 MAX_NESTING = 10
