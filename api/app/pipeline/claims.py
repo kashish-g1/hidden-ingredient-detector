@@ -1,7 +1,6 @@
 """Compares what the front of a packet claims with its ingredient list."""
 
 import re
-from collections.abc import Iterator
 from enum import StrEnum
 from pathlib import Path
 from typing import NamedTuple
@@ -10,34 +9,19 @@ from pydantic import BaseModel
 
 from app.dictionary import ClaimDictionary, ClaimTopic, Rule, load_claims
 from app.pipeline.analyze import add_up_shares
-from app.pipeline.detect import (
-    TINY_AMOUNT,
-    MatchMethod,
-    SugarMatch,
-    build_phrase_pattern,
-)
+from app.pipeline.detect import TINY_AMOUNT, MatchMethod, SugarMatch
 from app.pipeline.front import Claim, ClaimFinder
+from app.pipeline.names import Finding, make_pattern, search
 from app.pipeline.normalize import normalize_name
 from app.pipeline.separate import Ingredient, Share
 
-
 HUNDRED_PERCENT = re.compile(r"\b100\s*%")
-ADDITIVE_CODE = re.compile(r"((ins|e)\s*)?\d{3,4}\b", re.IGNORECASE)
 
 
 class Verdict(StrEnum):
     CONFLICTS = "conflicts"
     UNCLEAR = "unclear"
     FITS = "fits"
-
-
-class Finding(BaseModel):
-    """Something in the ingredient list that a claim is about."""
-
-    name: str
-    position: int
-    inside: str | None
-    share: Share | None
 
 
 class ClaimCheck(Claim):
@@ -65,41 +49,6 @@ class TopicNames:
         )
         self.maybe = make_pattern(topic.maybe)
         self.unless = make_pattern([name for t in topics for name in t.unless])
-
-
-def make_pattern(names: list[str]) -> re.Pattern[str]:
-    if not names:
-        return re.compile(r"(?!)")  # This never matches.
-    return build_phrase_pattern(list(map(normalize_name, names)))
-
-
-def write_name(ingredient: Ingredient) -> str:
-    """Return a name with its codes, as in "Preservative (INS 211)"."""
-    codes = [c.name for c in ingredient.children if ADDITIVE_CODE.match(c.name)]
-    return f"{ingredient.name} ({', '.join(codes)})" if codes else ingredient.name
-
-
-def search(
-    names: re.Pattern[str],
-    unless: re.Pattern[str],
-    ingredients: list[Ingredient],
-    inside: str | None = None,
-    position: int | None = None,
-) -> Iterator[tuple[Finding, Ingredient]]:
-    """Look for names in every ingredient, and then in its brackets."""
-    for ingredient in ingredients:
-        place = position or ingredient.position
-        if names.search(unless.sub("|", normalize_name(ingredient.name))):
-            finding = Finding(
-                name=write_name(ingredient),
-                position=place,
-                inside=inside,
-                share=ingredient.share,
-            )
-            yield finding, ingredient
-        else:
-            children = ingredient.children
-            yield from search(names, unless, children, ingredient.name, place)
 
 
 def describe_match(match: SugarMatch) -> Finding:
