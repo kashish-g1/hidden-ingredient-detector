@@ -25,7 +25,7 @@ DICTIONARY = SugarDictionary(
 )
 
 
-GUARDS = GuardList(phrases=["sugar free", "no added sugar", "sugar snap"])
+GUARDS = GuardList(phrases=["sugar free", "no added sugar", "sugar snap", "sucralose"])
 DETECTOR = SugarDetector(DICTIONARY, GUARDS)
 
 
@@ -54,6 +54,18 @@ def test_sugar_hidden_in_brackets_is_found():
 
     assert match.position == 2
     assert match.inside == "chocolate"
+
+
+def test_rank_counts_the_place_in_brackets_too():
+    [match] = detect("flour, oats, chocolate (cocoa, sugar)")
+
+    assert (match.position, match.rank) == (3, 6)
+
+
+def test_brackets_of_a_sugar_are_not_counted_again():
+    [match] = detect("flour, sugar (sucrose, glucose syrup)")
+
+    assert match.inside is None
 
 
 def test_deeply_hidden_sugar_is_found():
@@ -146,3 +158,22 @@ def test_correct_and_misspelled_sugars_are_both_found():
     matches = detect("sugar and liquid glucosc")
 
     assert [match.method for match in matches] == [MatchMethod.PHRASE, MatchMethod.FUZZY]
+
+
+def test_unknown_name_with_a_sugar_ending_is_worth_checking():
+    [match] = detect("flour, D-Tagatose, cellulose")
+
+    assert match.sugar.name == "tagatose"
+    assert match.method == MatchMethod.ENDING
+    assert not match.is_sugar
+
+
+@pytest.mark.parametrize("label", ["flavours (sugar)", "natural colour (glucose syrup)"])
+def test_sugar_in_a_colour_or_flavouring_is_too_little_to_count(label):
+    assert detect(label) == []
+
+
+def test_flavoured_food_is_still_checked():
+    [match] = detect("honey flavoured coating (sugar, oil)")
+
+    assert match.inside == "honey flavoured coating"

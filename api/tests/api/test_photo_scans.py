@@ -52,6 +52,7 @@ def test_sugars_are_found_in_a_photo(client):
     result = response.json()
     assert result["summary"]["sugars"] == ["sugar"]
     assert result["summary"]["first_position"] == 2
+    assert result["rating"]["concern"] == "high"
     assert result["text"] == "wheat flour, sugar, salt"
     assert result["warnings"] == []
 
@@ -73,6 +74,7 @@ def test_unclear_text_gives_a_warning(client):
     result = upload(client, make_photo()).json()
 
     assert result["summary"]["sugars"] == ["honey"]
+    assert result["rating"] is None
     assert "hard to read" in result["warnings"][0]
 
 

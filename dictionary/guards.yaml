@@ -23,3 +23,44 @@ phrases:
   - honey flavor
   - honey flavouring
   - honey flavoring
+  # Sugar alcohols, which are sweeteners and not sugars
+  - maltitol syrup
+  - sorbitol syrup
+  - hydrogenated glucose syrup
+  # Fibres
+  - resistant dextrin
+  - wheat dextrin
+  - cyclodextrin
+  - polydextrose
+  - oligofructose
+  # Colours and flavourings, used in tiny amounts
+  - caramel colour
+  - caramel color
+  - caramel flavour
+  - caramel flavor
+  - caramel flavouring
+  - caramel flavoring
+  - malt flavour
+  - malt flavor
+  - malt flavouring
+  - malt flavoring
+  # Sour or salty, with hardly any sugar
+  - lemon juice concentrate
+  - lime juice concentrate
+  - concentrated lemon juice
+  - concentrated lime juice
+  - tomato juice concentrate
+  - vegetable juice concentrate
+  - malt vinegar
+  # Words that end in -ose but are not sugars
+  - sucralose
+  - cellulose
+  - purpose
+  - primrose
+  - tuberose
+  - dispose
+  - expose
+  - compose
+  - suppose
+  - overdose
+  - diagnose

@@ -1,6 +1,7 @@
 import re
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, PlainSerializer
 
 SEPARATORS = ",;"
 OPENING = "([{"
@@ -8,12 +9,25 @@ CLOSING = ")]}"
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
 MAX_NESTING = 10
 
+# We round only when sending a result, so that rounding errors don't add up.
+Percent = Annotated[
+    float, PlainSerializer(lambda value: round(value, 1), return_type=float)
+]
+
+
+class Share(BaseModel):
+    """The least and the most there can be of something, in percent."""
+
+    low: Percent
+    high: Percent
+
 
 class Ingredient(BaseModel):
     position: int
     raw: str
     name: str
     percent: float | None = None
+    share: Share | None = None
     children: list["Ingredient"] = []
 
 
@@ -49,7 +63,6 @@ def split_ingredients(text: str) -> list[str]:
 
     cleaned = [part.strip(" \t\n.") for part in parts]
     return [part for part in cleaned if part]
-
 
 
 def extract_brackets(text: str) -> tuple[str, list[str]]:

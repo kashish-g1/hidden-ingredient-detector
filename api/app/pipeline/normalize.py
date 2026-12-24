@@ -4,6 +4,7 @@ import unicodedata
 LINE_BREAK_HYPHEN = re.compile(r"(?<=\w)-\s+(?=\w)")
 ZERO_INSIDE_WORD = re.compile(r"(?<=[a-z])0(?=[a-z])")
 ONE_INSIDE_WORD = re.compile(r"(?<=[a-z])1(?=[a-z])")
+APOSTROPHE = re.compile(r"['’`]")
 PUNCTUATION = re.compile(r"[^\w\s]")
 
 
@@ -13,5 +14,6 @@ def normalize_name(name: str) -> str:
     text = LINE_BREAK_HYPHEN.sub("", text)
     text = ZERO_INSIDE_WORD.sub("o", text)
     text = ONE_INSIDE_WORD.sub("l", text)
+    text = APOSTROPHE.sub("", text)
     text = PUNCTUATION.sub(" ", text)
     return " ".join(text.split())

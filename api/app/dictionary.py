@@ -16,6 +16,10 @@ class Category(StrEnum):
     AMBIGUOUS = "ambiguous"
 
 
+# The other categories are not sugars, but they are worth checking.
+SUGAR_CATEGORIES = {Category.ADDED_SUGAR, Category.SYRUP, Category.NATURAL_SUGAR}
+
+
 class SugarEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

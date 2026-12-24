@@ -1,38 +1,86 @@
-version: "2026-12-23"
+version: "2026-12-24"
 
 sugars:
   - name: sugar
-    synonyms: [sucrose, cane sugar]
+    synonyms:
+      - sucrose
+      - cane sugar
+      - saccharose
+      - beet sugar
+      - refined sugar
+      - plantation white sugar
+      - white sugar
+      - raw sugar
+      - refined cane sugar
+      - raw cane sugar
+      - organic sugar
+      - organic cane sugar
+      - granulated sugar
+      - cube sugar
+      - sugar cubes
+      - powdered sugar
+      - sugar powder
+      - icing sugar
+      - confectioner's sugar
+      - caster sugar
+      - castor sugar
     category: added_sugar
     reason: Ordinary table sugar (sucrose).
-    source: Open Food Facts
+    source: Open Food Facts; FSSAI; UCSF SugarScience
 
   - name: dextrose
-    synonyms: [dextrose monohydrate]
+    synonyms: [dextrose monohydrate, dextrose anhydrous, anhydrous dextrose, corn sugar]
     category: added_sugar
     reason: Another name for glucose, usually made from corn or wheat starch.
-    source: Open Food Facts
+    source: Open Food Facts; some synonyms added by hand
 
   - name: jaggery
-    synonyms: [gud, gur, cane jaggery]
+    synonyms:
+      - gud
+      - gur
+      - cane jaggery
+      - cane gur
+      - palm jaggery
+      - jaggery powder
+      - organic jaggery
+      - nolen gur
+      - karupatti
+      - vellam
+      - bellam
+      - panela
+      - panocha
+      - piloncillo
+      - rapadura
     category: added_sugar
     reason: Unrefined sugar made by boiling down cane juice or palm sap.
-    source: Open Food Facts
+    source: Open Food Facts; FSSAI; UCSF SugarScience; some synonyms added by hand
 
   - name: glucose syrup
-    synonyms: [liquid glucose]
+    synonyms:
+      - liquid glucose
+      - liquid glucose syrup
+      - dried glucose syrup
+      - glucose syrup solids
+      - glucose solids
+      - dextrose syrup
     category: syrup
     reason: A sweet syrup made by breaking down starch.
-    source: Open Food Facts; liquid glucose added by hand
+    source: Open Food Facts; FSSAI; UCSF SugarScience
 
   - name: invert sugar syrup
-    synonyms: [invert syrup, inverted syrup, liquid invert syrup]
+    synonyms:
+      - invert syrup
+      - inverted syrup
+      - liquid invert syrup
+      - invert sugar
+      - inverted sugar
+      - inverted sugar syrup
     category: syrup
     reason: A syrup of glucose and fructose, made by splitting sucrose.
-    source: Open Food Facts
+    source: Open Food Facts; UCSF SugarScience
 
   - name: high fructose corn syrup
-    synonyms: [isoglucose, HFCS]
+    synonyms: [isoglucose, HFCS, high fructose syrup]
     category: syrup
     reason: Corn syrup in which some of the glucose has been turned into fructose.
     source: Open Food Facts; HFCS added by hand
@@ -68,16 +116,29 @@ sugars:
     source: Open Food Facts; some synonyms added by hand
 
   - name: maltose
-    synonyms: [malt sugar]
+    synonyms: [malt sugar, maltose syrup, high maltose syrup]
     category: added_sugar
     reason: A sugar made of two glucose units, formed when starch breaks down.
     source: Open Food Facts; some synonyms added by hand
 
   - name: brown sugar
-    synonyms: [soft brown sugar, demerara sugar, muscovado sugar]
+    synonyms:
+      - soft brown sugar
+      - demerara sugar
+      - muscovado sugar
+      - brown sugars
+      - light brown sugar
+      - dark brown sugar
+      - golden sugar
+      - yellow sugar
+      - demerara
+      - muscovado
+      - barbados sugar
+      - turbinado sugar
+      - turbinado
     category: added_sugar
     reason: Table sugar that contains some molasses.
-    source: Open Food Facts
+    source: Open Food Facts; UCSF SugarScience
 
   - name: khandsari
     synonyms: [khandsari sugar, khand]
@@ -86,16 +147,16 @@ sugars:
     source: Added by hand
 
   - name: mishri
-    synonyms: [misri, rock sugar]
+    synonyms: [misri, rock sugar, sugar candy, kalkandu]
     category: added_sugar
     reason: Sugar in the form of large crystals.
-    source: Added by hand
+    source: FSSAI; some synonyms added by hand
 
   - name: corn syrup
-    synonyms: [corn syrup solids]
+    synonyms: [corn syrup solids, corn sweetener, maize syrup, high maltose corn syrup]
     category: syrup
     reason: A sweet syrup made by breaking down corn starch.
-    source: Open Food Facts
+    source: Open Food Facts; UCSF SugarScience
 
   - name: glucose-fructose syrup
     synonyms: [fructose-glucose syrup, glucose-fructose, fructose syrup]
@@ -110,7 +171,7 @@ sugars:
     source: Open Food Facts; some synonyms added by hand
 
   - name: molasses
-    synonyms: [treacle, black treacle, cane molasses]
+    synonyms: [treacle, black treacle, cane molasses, blackstrap molasses]
     category: syrup
     reason: The dark syrup left after sugar is crystallised.
     source: Open Food Facts
@@ -134,13 +195,19 @@ sugars:
     source: Open Food Facts; some synonyms added by hand
 
   - name: malt extract
-    synonyms: [barley malt extract, malt syrup, barley malt syrup]
+    synonyms:
+      - barley malt extract
+      - malt syrup
+      - barley malt syrup
+      - malted barley extract
+      - malt extract powder
+      - cereal extract
     category: syrup
     reason: An extract of sprouted grain that is mostly maltose.
     source: Open Food Facts
 
   - name: honey
-    synonyms: [honey powder]
+    synonyms: [honey powder, pure honey, natural honey, raw honey, organic honey, honey solids]
     category: natural_sugar
     reason: Mostly fructose and glucose, and counted as a free sugar by the WHO.
     source: Open Food Facts; some synonyms added by hand
@@ -152,13 +219,151 @@ sugars:
     source: Open Food Facts
 
   - name: fruit juice concentrate
-    synonyms: [concentrated fruit juice, apple juice concentrate, grape juice concentrate]
+    synonyms:
+      - concentrated fruit juice
+      - apple juice concentrate
+      - grape juice concentrate
+      - fruit juice concentrates
+      - fruit concentrate
+      - juice concentrate
+      - concentrated juice
+      - concentrated apple juice
+      - concentrated grape juice
+      - concentrated pear juice
+      - concentrated orange juice
+      - concentrated mango juice
+      - concentrated pineapple juice
+      - concentrated pomegranate juice
+      - white grape juice concentrate
+      - pear juice concentrate
+      - orange juice concentrate
+      - mango juice concentrate
+      - pineapple juice concentrate
+      - pomegranate juice concentrate
     category: natural_sugar
     reason: Fruit juice with most of its water removed, which leaves mostly sugar.
     source: Open Food Facts; some synonyms added by hand
 
   - name: candied fruit
-    synonyms: [candied, crystallised fruit, candied peel]
+    synonyms: [candied, crystallised fruit, candied peel, tutti frutti, murabba]
     category: ambiguous
     reason: Fruit or nuts preserved in sugar.
+    source: Added by hand
+
+  - name: sugar syrup
+    synonyms: [liquid sugar, simple syrup, chashni]
+    category: syrup
+    reason: Sugar dissolved in water.
+    source: Added by hand
+
+  - name: cane juice
+    synonyms:
+      - sugarcane juice
+      - sugar cane juice
+      - evaporated cane juice
+      - dehydrated cane juice
+      - dried cane juice
+      - cane juice crystals
+      - cane juice solids
+      - sugarcane juice concentrate
+    category: added_sugar
+    reason: Juice pressed from sugar cane. The US FDA says dried cane juice should simply be called sugar.
+    source: US FDA, 2016; UCSF SugarScience
+
+  - name: coconut sugar
+    synonyms: [coconut palm sugar, coconut blossom sugar, palm sugar, coconut nectar]
+    category: added_sugar
+    reason: Sugar made from the sap of palm trees, which is mostly sucrose.
+    source: UCSF SugarScience; some synonyms added by hand
+
+  - name: sharkara
+    synonyms: [sharkara powder]
+    category: added_sugar
+    reason: An Indian name for sugar. In Kerala it means jaggery.
+    source: Added by hand
+
+  - name: date syrup
+    synonyms: [dates syrup, date juice concentrate]
+    category: syrup
+    reason: Dates boiled down to a syrup that is mostly glucose and fructose.
+    source: Added by hand
+
+  - name: date sugar
+    synonyms: []
+    category: natural_sugar
+    reason: Dried dates ground into a powder, which is more than half sugar.
+    source: UCSF SugarScience
+
+  - name: mannose
+    synonyms: []
+    category: added_sugar
+    reason: A simple sugar, close to glucose.
+    source: UCSF SugarScience
+
+  - name: carob syrup
+    synonyms: []
+    category: syrup
+    reason: A sweet syrup boiled down from carob pods.
+    source: UCSF SugarScience
+
+  - name: sorghum syrup
+    synonyms: [sweet sorghum]
+    category: syrup
+    reason: A sweet syrup boiled down from the juice of sorghum stems.
+    source: Open Food Facts; UCSF SugarScience
+
+  - name: syrup
+    synonyms: [syrups, buttered syrup]
+    category: ambiguous
+    reason: The label does not say what kind of syrup this is. Most syrups are mainly sugar.
+    source: UCSF SugarScience
+
+  - name: caramel
+    synonyms: [caramel syrup]
+    category: ambiguous
+    reason: Sugar heated until it turns brown. As a colour, only a tiny amount is used.
+    source: UCSF SugarScience
+
+  - name: malted barley
+    synonyms: [barley malt, malted wheat, malted cereals, malt]
+    category: ambiguous
+    reason: Sprouted grain, in which some of the starch has turned into a sugar called maltose.
+    source: UCSF SugarScience; some synonyms added by hand
+
+  - name: dextrin
+    synonyms: [dextrins]
+    category: ambiguous
+    reason: Made from starch. It is not a sugar, but most of it turns into glucose in the body.
+    source: UCSF SugarScience
+
+  - name: fruit juice
+    synonyms:
+      - fruit juices
+      - apple juice
+      - grape juice
+      - orange juice
+      - mango juice
+      - pineapple juice
+      - pear juice
+      - pomegranate juice
+    category: ambiguous
+    reason: The World Health Organization counts the sugar in fruit juice as free sugar, like added sugar.
+    source: WHO, 2015; UCSF SugarScience
+
+  - name: dates
+    synonyms: [date paste, dates paste, date powder]
+    category: ambiguous
+    reason: A fruit that is more than half sugar. The sugar is its own, but it adds up.
+    source: Added by hand
+
+  - name: condensed milk
+    synonyms: [sweetened condensed milk]
+    category: ambiguous
+    reason: Thick milk, usually with a lot of sugar added to preserve it.
+    source: Added by hand
+
+  - name: gulkand
+    synonyms: []
+    category: ambiguous
+    reason: Rose petals preserved in sugar.
     source: Added by hand
