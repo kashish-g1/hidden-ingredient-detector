@@ -23,3 +23,9 @@
 html {
   background: white; /* Otherwise a browser in dark mode can make it black. */
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

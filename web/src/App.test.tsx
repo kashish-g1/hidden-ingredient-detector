@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ScanResult } from './api/scans'
 import App from './App'
+import { loadRecents, saveRecent } from './recents'
 
 const photo = new File(['a label'], 'label.jpg', { type: 'image/jpeg' })
 const smallPhoto = new File(['small'], 'label.jpg', { type: 'image/jpeg' })
@@ -42,7 +43,10 @@ URL.revokeObjectURL = () => {}
 // It can't scroll either.
 window.scrollTo = () => {}
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
 
 async function choosePhoto() {
   render(<App />)
@@ -170,4 +174,48 @@ test("the browser's Back button goes back to the start too", async () => {
   history.back()
 
   await screen.findByRole('heading', { name: 'How much sugar is in it?' })
+})
+
+test('remembers the labels that were checked', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+  await choosePhoto()
+  await userEvent.click(await screen.findByText('Check another label'))
+
+  await userEvent.click(await screen.findByRole('button', { name: /^Oats, Honey/ }))
+
+  screen.getByRole('heading', { name: 'High in sugar' })
+  expect(screen.queryByAltText('The label you chose')).toBeNull()
+})
+
+test('still remembers them after the page is closed', async () => {
+  fakeFetch.mockResolvedValue(Response.json(result))
+  await choosePhoto()
+  await screen.findByRole('heading', { name: 'High in sugar' })
+  cleanup()
+
+  render(<App />)
+
+  screen.getByRole('heading', { name: 'Recents' })
+  screen.getByRole('button', { name: /^Oats, Honey.*Today$/ })
+})
+
+test('asks once more before it clears the list', async () => {
+  saveRecent(result)
+  render(<App />)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+  screen.getByRole('button', { name: /^Oats, Honey/ })
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+
+  expect(screen.queryByRole('heading', { name: 'Recents' })).toBeNull()
+  expect(loadRecents()).toEqual([])
+})
+
+test('hides the list while a photo is being read', async () => {
+  saveRecent(result)
+  fakeFetch.mockReturnValue(new Promise(() => {}))
+
+  await choosePhoto()
+
+  expect(screen.queryByText('Recents')).toBeNull()
 })

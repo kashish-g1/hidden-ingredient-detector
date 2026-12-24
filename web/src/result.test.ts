@@ -1,11 +1,19 @@
 import { describe, expect, test } from 'vitest'
-import type { ScanResult, Share, SugarMatch } from './api/scans'
+import type {
+  Ingredient,
+  Rating,
+  ScanResult,
+  Share,
+  SugarMatch,
+} from './api/scans'
 import {
   countCubes,
   describeResult,
+  describeShortly,
   formatShare,
   listSugars,
   listWorthChecking,
+  nameProduct,
 } from './result'
 
 function makeMatch(changes: Partial<SugarMatch> = {}): SugarMatch {
@@ -21,19 +29,23 @@ function makeMatch(changes: Partial<SugarMatch> = {}): SugarMatch {
   }
 }
 
+function makeIngredients(...names: string[]): Ingredient[] {
+  return names.map((name) => ({ name, percent: null, children: [] }))
+}
+
 function makeResult(changes: Partial<ScanResult> = {}): ScanResult {
   return {
     summary: { sugars: ['sugar'], possible_sugars: [], worth_checking: [] },
     rating: { concern: 'high', share: null, is_drink: false },
     matches: [makeMatch()],
-    ingredients: ['Oats', 'Nuts', 'Sugar'].map((name) => ({
-      name,
-      percent: null,
-      children: [],
-    })),
+    ingredients: makeIngredients('Oats', 'Nuts', 'Sugar'),
     warnings: [],
     ...changes,
   }
+}
+
+function rate(share: Share): Rating {
+  return { concern: 'high', share, is_drink: false }
 }
 
 describe('countCubes', () => {
@@ -106,6 +118,31 @@ describe('describeResult', () => {
       tone: 'unclear',
       detail: 'Worth checking: dates.',
     })
+  })
+})
+
+describe('describeShortly', () => {
+  test.each<[string, Partial<ScanResult>, string, number]>([
+    ['one cube', { rating: rate({ low: 3, high: 6 }) }, '1 cube', 1],
+    ['a range', { rating: rate({ low: 20, high: 40 }) }, '5 to 10 cubes', 8],
+    ['no amounts', {}, '1 sugar, amount not printed', 0],
+    ['no rating', { rating: null, warnings: ['Blurry'] }, 'At least one sugar', 0],
+  ])('%s', (_, changes, text, cubes) => {
+    expect(describeShortly(makeResult(changes))).toEqual({ text, cubes })
+  })
+})
+
+describe('nameProduct', () => {
+  test.each([
+    ['the first three', ['Oats', 'Nuts', 'Honey', 'Salt'], 'Oats, Nuts, Honey'],
+    ['fewer if they are long', ['Refined Wheat Flour', 'Sugar', 'Palm Oil'], 'Refined Wheat Flour, Sugar'],
+    ['always one', ['Partially Hydrogenated Vegetable Oils'], 'Partially Hydrogenated Vegetable Oils'],
+    ['no capitals', ['SUGAR', 'COCOA BUTTER'], 'Sugar, cocoa butter'],
+    ['abbreviations', ['HFCS'], 'HFCS'],
+  ])('%s', (_, names, title) => {
+    const result = makeResult({ ingredients: makeIngredients(...names) })
+
+    expect(nameProduct(result)).toBe(title)
   })
 })
 

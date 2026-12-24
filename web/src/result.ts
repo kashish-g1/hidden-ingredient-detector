@@ -3,6 +3,7 @@ import type { Concern, ScanResult, Share, SugarMatch } from './api/scans'
 const GRAMS_PER_CUBE = 4
 const MAX_CUBES = 25 // That is 100 g of sugar in every 100 g.
 const MAX_QUOTE = 40 // Longer names are several ingredients that ran together.
+const MAX_TITLE = 34 // Longer titles don't fit on one line of a phone.
 
 const NUMBERS = 'no one two three four five six seven eight nine ten'.split(' ')
 
@@ -78,7 +79,7 @@ export function describeResult(result: ScanResult): Verdict {
 /** Turn a share into sugar cubes, or null if the range is too wide to help. */
 export function countCubes(
   share: Share | null | undefined,
-): { count: number; text: string } | null {
+): { count: number; text: string; short: string } | null {
   if (!share) return null
   const least = share.low / GRAMS_PER_CUBE
   const most = share.high / GRAMS_PER_CUBE
@@ -87,12 +88,42 @@ export function countCubes(
 
   const middle = Math.round((least + most) / 2)
   const count = Math.min(Math.max(middle, 1), MAX_CUBES)
-  if (most < 1) return { count, text: 'Less than one sugar cube' }
-  if (isWide) {
-    const range = [least, most].map((cubes) => Math.round(cubes))
-    return { count, text: `Between ${range.join(' and ')} sugar cubes` }
+  if (most < 1) {
+    return { count, text: 'Less than one sugar cube', short: 'Under 1 cube' }
   }
-  return { count, text: `About ${countOf(count, 'sugar cube')}` }
+  if (isWide) {
+    const [low, high] = [Math.round(least), Math.round(most)]
+    const text = `Between ${low} and ${high} sugar cubes`
+    return { count, text, short: `${low} to ${high} cubes` }
+  }
+  return {
+    count,
+    text: `About ${countOf(count, 'sugar cube')}`,
+    short: `${count} ${count === 1 ? 'cube' : 'cubes'}`,
+  }
+}
+
+/** Call a product by its first ingredients, because we don't know its name. */
+export function nameProduct({ ingredients }: ScanResult): string {
+  const names = ingredients.slice(0, 3).map(({ name }) => name)
+  while (names.length > 1 && names.join(', ').length > MAX_TITLE) names.pop()
+  return softenCapitals(names.join(', '))
+}
+
+/** Sum up a result in a few words, for a list. */
+export function describeShortly(result: ScanResult): {
+  cubes: number
+  text: string
+} {
+  const { rating, summary } = result
+  if (!rating) return { cubes: 0, text: describeResult(result).heading }
+
+  const cubes = countCubes(rating.share)
+  if (cubes) return { cubes: cubes.count, text: cubes.short }
+
+  const count = summary.sugars.length + summary.possible_sugars.length
+  const sugars = count === 1 ? '1 sugar' : `${count} sugars`
+  return { cubes: 0, text: `${sugars}, amount not printed` }
 }
 
 /** List every name for sugar on the label once, in label order. */
@@ -165,7 +196,7 @@ function makeRow(
 function chooseName({ label_text, method, sugar }: SugarMatch): string {
   const words = label_text.replace(/[^\p{L}\p{N})]+$/u, '')
   if (method !== 'exact' || !words) return capitalise(sugar.name)
-  return capitalise(words === words.toUpperCase() ? words.toLowerCase() : words)
+  return softenCapitals(words)
 }
 
 function explainName(name: string, match: SugarMatch): string {
@@ -215,6 +246,15 @@ export function countOf(count: number, noun: string): string {
 export function joinWords(words: string[]): string {
   if (words.length < 2) return words.join('')
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+}
+
+/** Turn "CANE SUGAR" into "Cane sugar", and leave other text as it is. */
+function softenCapitals(text: string): string {
+  const capitals = text.match(/\p{Lu}/gu)?.length ?? 0
+  const smallLetters = text.match(/\p{Ll}/gu)?.length ?? 0
+  const isAbbreviation = !/[aeiou]/i.test(text) // Such as HFCS.
+  if (capitals <= smallLetters || isAbbreviation) return capitalise(text)
+  return capitalise(text.toLowerCase())
 }
 
 export function capitalise(text: string): string {
