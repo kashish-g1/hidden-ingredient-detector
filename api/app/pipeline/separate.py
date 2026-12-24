@@ -12,7 +12,9 @@ PLURAL = re.compile(r"(?<=\w)\(s\)", re.IGNORECASE)  # As in "Flavour(s)".
 # A new sentence isn't part of the last ingredient, such as "Contains added
 # flavours" or "*As flavouring agent" after "Seasoning (sugar, salt)."
 STATEMENT = re.compile(
-    r"(?:^|(?<=[.)\]}]\s))contains\b | (?<=[)\]}]\.\s)\S | ^[*†‡#^]\s?(?=[a-z])",
+    r"""(?: ^ | (?<=[.)\]}]\s) ) contains\b
+    | (?<=[)\]}]\.\s) \S
+    | (?<=[.)\]}]\n) [*†‡#^] \s? (?=[a-z])""",
     re.IGNORECASE | re.MULTILINE | re.VERBOSE,
 )
 FOOTNOTE_MARKS = "*†‡#^"
