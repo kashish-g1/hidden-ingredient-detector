@@ -19,13 +19,14 @@ export function usePhotoUpload<Answer>(
     setProblem(undefined)
   }
 
-  async function upload(photo: File) {
+  /** The photo can still be loading, as our example packet does. */
+  async function upload(photo: File | Promise<File>) {
     cancel()
     setIsLoading(true)
     const controller = new AbortController()
     controllerRef.current = controller
     try {
-      const smallPhoto = await shrinkPhoto(photo)
+      const smallPhoto = await shrinkPhoto(await photo)
       const answer = await send(smallPhoto, controller.signal)
       setIsLoading(false)
       onAnswer(answer, smallPhoto)

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Claim } from '../api/claims'
 import type { ScanResult } from '../api/scans'
 import cube from '../assets/sugar-cube.webp'
+import { isExampleLabel } from '../example'
 import { type Verdict, describeResult } from '../result'
 import { writeMessage } from '../share'
 import ClaimCheck from './ClaimCheck'
@@ -78,6 +79,7 @@ export default function ResultScreen({
         <ClaimCheck
           ingredients={result.text}
           claims={claims}
+          isExample={isExampleLabel(photo)}
           onClaims={onClaims}
         />
       )}

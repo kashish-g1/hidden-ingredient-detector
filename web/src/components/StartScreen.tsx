@@ -9,6 +9,7 @@ type Props = {
   problem?: string
   recents?: ReactNode
   onPick: (photo: File) => void
+  onTryExample: () => void
   onCancel: () => void
 }
 
@@ -18,6 +19,7 @@ export default function StartScreen({
   problem,
   recents,
   onPick,
+  onTryExample,
   onCancel,
 }: Props) {
   const recentsRef = useRef<HTMLDivElement>(null)
@@ -36,9 +38,17 @@ export default function StartScreen({
     >
       <div className="relative flex min-h-dvh flex-col">
         <Header>
-          {isReading && (
+          {isReading ? (
             <button type="button" onClick={onCancel}>
               Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onTryExample}
+              className={recents ? 'max-sm:hidden' : ''}
+            >
+              Example
             </button>
           )}
           {!isReading && recents && (

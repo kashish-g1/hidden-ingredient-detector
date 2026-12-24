@@ -1,4 +1,4 @@
-import { postForm } from './post'
+import { postForm } from './request'
 
 export type Concern = 'low' | 'medium' | 'high'
 

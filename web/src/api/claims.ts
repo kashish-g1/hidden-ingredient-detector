@@ -1,4 +1,4 @@
-import { postForm } from './post'
+import { postForm } from './request'
 import type { Share } from './scans'
 
 const MAX_TEXT = 5000 // The API refuses longer lists.
